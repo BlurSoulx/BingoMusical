@@ -4,6 +4,13 @@
 @import './components.css';
 @import './views.css';
 
+*,
+*::before,
+*::after {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
 body {
   font-family: var(--font-body);
   font-size: var(--text-body);
@@ -14,11 +21,16 @@ body {
     linear-gradient(90deg, rgba(0,0,0,0.12) 1px, transparent 1px);
   background-size: 32px 32px;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
 }
 
 #app {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -69,6 +81,19 @@ h3 { font-size: var(--text-h3); }
   border: 0;
 }
 
+.container {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 var(--sp-4);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -76,5 +101,33 @@ h3 { font-size: var(--text-h3); }
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .btn:hover,
+  .chip:hover,
+  .preset-card:hover,
+  .bingo-card-wrapper:hover {
+    transform: none;
+    box-shadow: var(--shadow);
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --sp-8: 24px;
+    --sp-10: 32px;
+    --sp-12: 40px;
+    --sp-16: 48px;
+  }
+}
+
+@supports (padding: env(safe-area-inset-top)) {
+  .marquee-bar--top {
+    padding-top: env(safe-area-inset-top);
+  }
+  .marquee-bar--bottom {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
