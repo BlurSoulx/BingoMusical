@@ -11,6 +11,11 @@
   box-sizing: border-box;
 }
 
+html {
+  height: 100%;
+  overflow: hidden;
+}
+
 body {
   font-family: var(--font-body);
   font-size: var(--text-body);
@@ -20,8 +25,7 @@ body {
     linear-gradient(rgba(0,0,0,0.12) 1px, transparent 1px),
     linear-gradient(90deg, rgba(0,0,0,0.12) 1px, transparent 1px);
   background-size: 32px 32px;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100%;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -29,11 +33,9 @@ body {
 }
 
 #app {
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -54,21 +56,10 @@ h3 { font-size: var(--text-h3); }
   letter-spacing: -0.02em;
 }
 
-.text-secondary {
-  color: var(--color-text-secondary);
-}
-
-.text-muted {
-  color: var(--color-muted);
-}
-
-.text-accent {
-  color: var(--color-accent);
-}
-
-.text-primary {
-  color: var(--color-primary);
-}
+.text-secondary { color: var(--color-text-secondary); }
+.text-muted { color: var(--color-muted); }
+.text-accent { color: var(--color-accent); }
+.text-primary { color: var(--color-primary); }
 
 .sr-only {
   position: absolute;
