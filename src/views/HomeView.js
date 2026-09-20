@@ -7,8 +7,8 @@ export function HomeView({ onNavigate }) {
     <div class="home-decoration home-decoration--accent"></div>
     <div class="home-decoration home-decoration--secondary"></div>
     <div class="home-hero-badge">EST. 2026</div>
-    <div class="home-logo">MUSIC</div>
-    <div class="home-subtitle">BINGO</div>
+    <div class="home-logo">TACHADOS</div>
+    <div class="home-subtitle">TRACK & MARK</div>
     <p class="home-tagline">Convierte tu playlist en un juego.<br>Crea bingos musicales para tus fiestas.</p>
     <div class="home-actions">
       <button class="btn btn-primary btn-lg" id="btn-online">JUGAR ONLINE</button>
