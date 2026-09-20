@@ -298,13 +298,24 @@
 }
 
 .marquee-bar {
+  overflow: hidden;
+  padding: var(--sp-1) 0;
+  background: var(--color-secondary);
+  border-bottom: var(--border-thick);
+}
+
+.marquee-bar--top {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--color-secondary);
-  border-bottom: var(--border-thick);
-  overflow: hidden;
-  padding: var(--sp-1) 0;
+}
+
+.marquee-bar--bottom {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+  border-bottom: none;
+  border-top: var(--border-thick);
 }
 
 .marquee-row {

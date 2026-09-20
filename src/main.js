@@ -1,6 +1,6 @@
 import './styles/main.css';
 import { getState, setState } from './state/appState.js';
-import { Marquee } from './components/Marquee.js';
+import { MarqueeTop, MarqueeBottom } from './components/Marquee.js';
 import { HomeView } from './views/HomeView.js';
 import { SetupView } from './views/SetupView.js';
 import { PreviewView } from './views/PreviewView.js';
@@ -31,8 +31,7 @@ function render() {
 
   const hideNav = currentView === 'player-game' || currentView === 'master-game';
   if (!hideNav) {
-    const marquee = Marquee();
-    app.appendChild(marquee);
+    app.appendChild(MarqueeTop());
   }
 
   let view;
@@ -72,6 +71,11 @@ function render() {
   }
 
   app.appendChild(view);
+
+  if (!hideNav) {
+    app.appendChild(MarqueeBottom());
+  }
+
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
