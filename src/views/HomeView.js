@@ -9,7 +9,7 @@ export function HomeView({ onNavigate }) {
     <div class="home-hero-badge">EST. 2026</div>
     <div class="home-logo">TACHADOS</div>
     <div class="home-subtitle">TRACK & MARK</div>
-    <p class="home-tagline">Convierte tu playlist en un juego.<br>Crea bingos musicales para tus fiestas.</p>
+    <p class="home-tagline">Escuchá. Tachá. ¡Bingo!</p>
     <div class="home-actions">
       <button class="btn btn-primary btn-lg" id="btn-online">JUGAR ONLINE</button>
       <button class="btn btn-secondary btn-lg" id="btn-local">Jugar Local</button>
