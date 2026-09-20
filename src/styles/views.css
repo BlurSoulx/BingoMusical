@@ -535,11 +535,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   padding: var(--sp-4);
-  gap: var(--sp-4);
+  gap: var(--sp-5);
   max-width: 900px;
   margin: 0 auto;
   width: 100%;
+  flex: 1;
 }
 
 .now-playing {
@@ -547,7 +549,7 @@
   border: var(--border-thick);
   border-radius: 0;
   box-shadow: var(--shadow-lg);
-  padding: var(--sp-5);
+  padding: var(--sp-6);
   text-align: center;
   width: 100%;
   max-width: 500px;
@@ -597,6 +599,7 @@
   font-size: var(--text-caption);
   flex-wrap: wrap;
   justify-content: center;
+  margin-top: var(--sp-2);
 }
 
 .game-card-section {
