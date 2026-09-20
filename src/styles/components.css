@@ -315,17 +315,14 @@
 }
 
 .marquee-bar--top {
-  position: sticky;
-  top: 0;
   z-index: 100;
 }
 
 .marquee-bar--bottom {
-  position: sticky;
-  bottom: 0;
   z-index: 100;
   border-bottom: none;
   border-top: var(--border-thick);
+  margin-top: auto;
 }
 
 .marquee-row {
