@@ -45,13 +45,13 @@
 
 .home-logo {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 15vw, 9rem);
+  font-size: clamp(2.5rem, 12vw, 9rem);
   font-weight: 800;
   line-height: 0.85;
   letter-spacing: -0.04em;
   margin-bottom: var(--sp-1);
   color: #000;
-  text-shadow: 6px 6px 0 var(--color-primary);
+  text-shadow: 4px 4px 0 var(--color-primary);
 }
 
 .home-subtitle {
@@ -941,8 +941,27 @@
 
 @media (max-width: 480px) {
   .home-view {
-    padding: var(--sp-4) var(--sp-3);
+    padding: var(--sp-3) var(--sp-3);
     min-height: calc(100dvh - var(--marquee-h) * 2);
+  }
+
+  .home-logo {
+    font-size: clamp(2rem, 13vw, 3.5rem);
+    text-shadow: 3px 3px 0 var(--color-primary);
+  }
+
+  .home-subtitle {
+    font-size: clamp(1rem, 5vw, 2rem);
+    letter-spacing: 0.1em;
+  }
+
+  .home-tagline {
+    font-size: 0.85rem;
+    margin-bottom: var(--sp-6);
+  }
+
+  .home-footer-tag {
+    display: none;
   }
 
   .home-actions {
