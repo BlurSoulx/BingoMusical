@@ -1,0 +1,172 @@
+import { getState, setState } from '../state/appState.js';
+import { nextSong, prevSong, onCellMarked, onBingoWon, getSocket, disconnect } from '../services/socketService.js';
+import * as audio from '../services/audioService.js';
+import { playVictory } from '../services/audioEffects.js';
+
+export function MasterGameView({ onNavigate }) {
+  const { onlineSongs, onlineCurrentSongIndex, onlineRoomCode } = getState();
+  const songs = onlineSongs || [];
+  const idx = onlineCurrentSongIndex || 0;
+  const currentSong = songs[idx];
+  const cleanups = [];
+  const playerMarks = {};
+
+  const el = document.createElement('div');
+  el.className = 'view game-view';
+
+  function exitGame() {
+    localStorage.removeItem('bingo-session');
+    audio.stop();
+    disconnect();
+    setState({
+      onlineSongs: [],
+      onlineCurrentSongIndex: 0,
+      onlineRole: null,
+      onlineRoomCode: null,
+      onlineCard: null,
+      onlineMarkedSongs: {},
+    });
+    onNavigate('home');
+  }
+
+  if (!currentSong) {
+    el.innerHTML = `<div class="now-playing"><p>No hay canciones</p></div>`;
+    return el;
+  }
+
+  const hasAudio = !!currentSong.previewUrl;
+
+  function render() {
+    const marksHtml = Object.keys(playerMarks).length > 0
+      ? `<div class="master-marks">
+          <h3 class="section-label">Marcas de Jugadores</h3>
+          ${Object.values(playerMarks).map((m) => `
+            <div class="mark-item ${m.marked ? 'mark-add' : 'mark-remove'}">
+              <span>${m.playerName}</span>
+              <span class="text-muted">${m.marked ? 'marcó' : 'desmarcó'} (${m.row + 1},${m.col + 1})</span>
+            </div>
+          `).join('')}
+        </div>`
+      : '';
+
+    el.innerHTML = `
+      <div class="now-playing">
+        <div class="now-playing-label">🎧 MODO MASTER</div>
+        <div style="font-size:var(--text-caption);color:var(--color-secondary);margin-bottom:var(--sp-2);">Sala: ${onlineRoomCode}</div>
+        <div class="now-playing-label">♪ NOW PLAYING</div>
+        <div class="now-playing-song">${currentSong.title}</div>
+        <div class="now-playing-artist">${currentSong.artist}</div>
+        <div class="audio-progress" id="audio-progress">
+          <div class="audio-progress-bar" id="audio-progress-bar"></div>
+        </div>
+        <div class="game-controls">
+          <button class="btn btn-secondary" id="btn-prev">← Anterior</button>
+          <button class="btn btn-accent" id="btn-play-pause">▶ PLAY</button>
+          <button class="btn btn-secondary" id="btn-next">Siguiente →</button>
+        </div>
+        ${!hasAudio ? '<p class="text-muted" style="font-size:var(--text-caption);margin-top:var(--sp-3);">Sin preview de audio</p>' : ''}
+        <div class="game-progress">
+          <span>Canción ${idx + 1} / ${songs.length}</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-exit" style="margin-top:var(--sp-3);font-size:var(--text-caption);">Salir</button>
+      </div>
+      ${marksHtml}
+    `;
+
+    const playPauseBtn = el.querySelector('#btn-play-pause');
+    const progressBar = el.querySelector('#audio-progress-bar');
+
+    if (hasAudio) {
+      const onTimeUpdate = (currentTime, duration) => {
+        if (progressBar && duration > 0) {
+          progressBar.style.width = `${(currentTime / duration) * 100}%`;
+        }
+      };
+      audio.onTimeUpdate(onTimeUpdate);
+      cleanups.push(() => audio.onTimeUpdate(null));
+
+      audio.play(currentSong.previewUrl);
+      playPauseBtn.textContent = '⏸ PAUSE';
+
+      const onEnded = () => {
+        nextSong().then((res) => {
+          setState({ onlineCurrentSongIndex: res.currentSongIndex });
+          audio.stop();
+          render();
+        });
+      };
+      audio.onEnd(onEnded);
+      cleanups.push(() => audio.onEnd(null));
+    }
+
+    playPauseBtn.addEventListener('click', () => {
+      if (!hasAudio) return;
+      if (audio.isPlaying()) {
+        audio.pause();
+        playPauseBtn.textContent = '▶ PLAY';
+      } else {
+        audio.play(currentSong.previewUrl);
+        playPauseBtn.textContent = '⏸ PAUSE';
+      }
+    });
+
+    el.querySelector('#btn-prev').addEventListener('click', async () => {
+      audio.stop();
+      const res = await prevSong();
+      setState({ onlineCurrentSongIndex: res.currentSongIndex });
+      render();
+    });
+
+    el.querySelector('#btn-next').addEventListener('click', async () => {
+      audio.stop();
+      const res = await nextSong();
+      setState({ onlineCurrentSongIndex: res.currentSongIndex });
+      render();
+    });
+
+    el.querySelector('#btn-exit')?.addEventListener('click', exitGame);
+  }
+
+  render();
+
+  cleanups.push(onCellMarked((data) => {
+    playerMarks[`${data.playerId}-${data.row}-${data.col}`] = data;
+    const marksSection = el.querySelector('.master-marks');
+    if (marksSection) {
+      const items = Object.values(playerMarks).slice(-5);
+      marksSection.innerHTML = `
+        <h3 class="section-label">Marcas de Jugadores</h3>
+        ${items.map((m) => `
+          <div class="mark-item ${m.marked ? 'mark-add' : 'mark-remove'}">
+            <span>${m.playerName}</span>
+            <span class="text-muted">${m.marked ? 'marcó' : 'desmarcó'} (${m.row + 1},${m.col + 1})</span>
+          </div>
+        `).join('')}
+      `;
+    }
+  }));
+
+  cleanups.push(onBingoWon((winner) => {
+    playVictory();
+    const overlay = document.createElement('div');
+    overlay.className = 'bingo-overlay';
+    overlay.innerHTML = `
+      <div class="bingo-popup">
+        <div class="winner-icon">🏆</div>
+        <h2>¡BINGO!</h2>
+        <p class="winner-name">${winner.playerName}</p>
+        <p class="winner-detail">${winner.type === 'bingo' ? 'Cartón completo' : 'Línea en ' + winner.detail}</p>
+        <button class="btn btn-primary" id="btn-close-bingo">CONTINUAR</button>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.querySelector('#btn-close-bingo').addEventListener('click', () => overlay.remove());
+  }));
+
+  el._cleanup = () => {
+    audio.stop();
+    cleanups.forEach((fn) => fn && fn());
+  };
+
+  return el;
+}

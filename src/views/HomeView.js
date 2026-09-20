@@ -1,0 +1,22 @@
+export function HomeView({ onNavigate }) {
+  const el = document.createElement('div');
+  el.className = 'view home-view';
+
+  el.innerHTML = `
+    <div class="home-decoration home-decoration--primary"></div>
+    <div class="home-decoration home-decoration--accent"></div>
+    <div class="home-decoration home-decoration--secondary"></div>
+    <div class="home-logo">MUSIC</div>
+    <div class="home-subtitle">BINGO</div>
+    <p class="home-tagline">Convierte tu playlist en un juego. Crea bingos musicales para tus fiestas.</p>
+    <div class="home-actions">
+      <button class="btn btn-primary btn-lg" id="btn-online">JUGAR ONLINE</button>
+      <button class="btn btn-secondary btn-lg" id="btn-local">Jugar Local</button>
+    </div>
+  `;
+
+  el.querySelector('#btn-online').addEventListener('click', () => onNavigate('online'));
+  el.querySelector('#btn-local').addEventListener('click', () => onNavigate('setup'));
+
+  return el;
+}

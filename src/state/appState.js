@@ -1,0 +1,69 @@
+const listeners = new Map();
+
+const state = {
+  currentView: 'home',
+  settings: {
+    preset: null,
+    genres: [],
+    decades: [],
+    region: null,
+    cardRows: 5,
+    cardCols: 3,
+    cardCount: 4,
+    popularity: 'mix',
+  },
+  songs: [],
+  bingoCards: [],
+  currentCard: null,
+  currentSongIndex: 0,
+  markedSongs: {},
+  playedSongs: new Set(),
+  isLoading: false,
+  loadingMessage: '',
+  onlineSongs: [],
+  onlineCurrentSongIndex: 0,
+  onlineRole: null,
+  onlineRoomCode: null,
+  onlineCard: null,
+  onlineMarkedSongs: {},
+};
+
+export function getState() {
+  return state;
+}
+
+export function setState(partial) {
+  Object.assign(state, partial);
+  notify();
+}
+
+export function updateSettings(partial) {
+  Object.assign(state.settings, partial);
+  notify();
+}
+
+export function markSongPlayed(songId) {
+  state.playedSongs.add(songId);
+}
+
+export function isSongPlayed(songId) {
+  return state.playedSongs.has(songId);
+}
+
+export function resetPlayedSongs() {
+  state.playedSongs = new Set();
+}
+
+export function subscribe(key, callback) {
+  if (!listeners.has(key)) {
+    listeners.set(key, new Set());
+  }
+  listeners.get(key).add(callback);
+  return () => listeners.get(key).delete(callback);
+}
+
+function notify() {
+  listeners.forEach((callbacks) => {
+    callbacks.forEach((cb) => cb(state));
+  });
+}

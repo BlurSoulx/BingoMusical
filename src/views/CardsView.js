@@ -1,0 +1,93 @@
+import { getState, setState } from '../state/appState.js';
+import { generateCards } from '../utils/bingoGenerator.js';
+import { BingoCard } from '../components/BingoCard.js';
+import { buildCatalog } from '../services/spotifyService.js';
+
+export function CardsView({ onNavigate }) {
+  const { settings, bingoCards, songs } = getState();
+  const el = document.createElement('div');
+  el.className = 'view cards-view';
+
+  if (bingoCards.length > 0) {
+    renderCards(el, bingoCards, onNavigate);
+    return el;
+  }
+
+  el.innerHTML = `
+    <div class="cards-header">
+      <button class="btn btn-ghost btn-sm" id="btn-back">← Volver</button>
+      <h1>Cargando canciones...</h1>
+      <p id="loading-status">Buscando canciones en Spotify</p>
+    </div>
+  `;
+
+  el.querySelector('#btn-back').addEventListener('click', () => onNavigate('preview'));
+
+  loadSongsAndGenerate(el, settings, onNavigate);
+
+  return el;
+}
+
+async function loadSongsAndGenerate(el, settings, onNavigate) {
+  const statusEl = el.querySelector('#loading-status');
+
+  try {
+    statusEl.textContent = 'Buscando canciones...';
+    const catalog = await buildCatalog(settings);
+    setState({ songs: catalog });
+
+    statusEl.textContent = 'Generando cartones...';
+    await new Promise((r) => setTimeout(r, 300));
+
+    const cards = generateCards(catalog, settings);
+    setState({ bingoCards: cards });
+
+    renderCards(el, cards, onNavigate);
+  } catch (err) {
+    console.error('Error loading songs:', err);
+    statusEl.textContent = 'Error al cargar. Usando datos locales...';
+
+    const cards = generateCards([], settings);
+    setState({ bingoCards: cards });
+    renderCards(el, cards, onNavigate);
+  }
+}
+
+function renderCards(el, cards, onNavigate) {
+  el.innerHTML = `
+    <div class="cards-header">
+      <button class="btn btn-ghost btn-sm" id="btn-back">← Volver</button>
+      <h1>BINGO PARTY</h1>
+      <p>${cards.length} CARTONES GENERADOS</p>
+    </div>
+    <div class="cards-grid" id="cards-grid"></div>
+    <div style="text-align:center; margin-top:var(--sp-8);">
+      <button class="btn btn-primary" id="btn-play">Iniciar Partida</button>
+      <button class="btn btn-secondary" id="btn-new">Crear Nuevo Bingo</button>
+    </div>
+  `;
+
+  const grid = el.querySelector('#cards-grid');
+  cards.forEach((card) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'bingo-card-wrapper';
+    wrapper.appendChild(BingoCard(card));
+    wrapper.addEventListener('click', () => {
+      setState({ currentCard: card });
+      onNavigate('game');
+    });
+    grid.appendChild(wrapper);
+  });
+
+  el.querySelector('#btn-back').addEventListener('click', () => onNavigate('preview'));
+  el.querySelector('#btn-new').addEventListener('click', () => {
+    setState({ bingoCards: [], currentCard: null, songs: [] });
+    onNavigate('setup');
+  });
+  el.querySelector('#btn-play').addEventListener('click', () => {
+    if (cards.length > 0) {
+      setState({ currentCard: cards[0], currentSongIndex: 0, markedSongs: {} });
+      onNavigate('game');
+    }
+  });
+}

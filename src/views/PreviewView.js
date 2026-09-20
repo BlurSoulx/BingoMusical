@@ -1,0 +1,70 @@
+import { getState } from '../state/appState.js';
+import { mockSongs } from '../data/mockSongs.js';
+import { BingoCard } from '../components/BingoCard.js';
+
+export function PreviewView({ onNavigate }) {
+  const { settings, songs } = getState();
+  const pool = songs.length > 0 ? songs : mockSongs;
+  const rows = settings.cardRows || 5;
+  const cols = settings.cardCols || 3;
+  const el = document.createElement('div');
+  el.className = 'view preview-view';
+
+  const previewCard = {
+    id: 'preview',
+    number: '?',
+    rows,
+    cols,
+    grid: generatePreviewGrid(pool, rows, cols),
+  };
+
+  el.innerHTML = `
+    <div class="setup-header">
+      <button class="btn btn-ghost btn-sm" id="btn-back">← Editar</button>
+      <h1>Vista Previa</h1>
+    </div>
+
+    <div class="preview-card">
+      <div class="preview-title">YOUR MUSIC BINGO</div>
+      <div class="preview-tags">
+        ${settings.genres.map((g) => `<span class="preview-tag">${g}</span>`).join('')}
+        ${settings.decades.map((d) => `<span class="preview-tag">${d}</span>`).join('')}
+        ${settings.region ? `<span class="preview-tag">${settings.region}</span>` : ''}
+      </div>
+      <div class="preview-meta">
+        ${settings.cardCount} cartones · ${cols}×${rows} · ${pool.length} canciones disponibles
+      </div>
+      <div class="preview-actions">
+        <button class="btn btn-secondary" id="btn-edit">Editar</button>
+        <button class="btn btn-primary" id="btn-generate">GENERAR BINGOS</button>
+      </div>
+    </div>
+
+    <div class="preview-mini-card">
+      <h3>Preview de Cartón</h3>
+      <div id="preview-card-container"></div>
+    </div>
+  `;
+
+  const container = el.querySelector('#preview-card-container');
+  container.appendChild(BingoCard(previewCard));
+
+  el.querySelector('#btn-back').addEventListener('click', () => onNavigate('setup'));
+  el.querySelector('#btn-edit').addEventListener('click', () => onNavigate('setup'));
+  el.querySelector('#btn-generate').addEventListener('click', () => onNavigate('cards'));
+
+  return el;
+}
+
+function generatePreviewGrid(pool, rows, cols) {
+  const grid = [];
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  for (let r = 0; r < rows; r++) {
+    const row = [];
+    for (let c = 0; c < cols; c++) {
+      row.push(shuffled[(r * cols + c) % shuffled.length]);
+    }
+    grid.push(row);
+  }
+  return grid;
+}
