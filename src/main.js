@@ -1,6 +1,6 @@
 import './styles/main.css';
 import { getState, setState } from './state/appState.js';
-import { Header } from './components/Header.js';
+import { Marquee } from './components/Marquee.js';
 import { HomeView } from './views/HomeView.js';
 import { SetupView } from './views/SetupView.js';
 import { PreviewView } from './views/PreviewView.js';
@@ -31,8 +31,8 @@ function render() {
 
   const hideNav = currentView === 'player-game' || currentView === 'master-game';
   if (!hideNav) {
-    const header = Header(navigate);
-    app.appendChild(header);
+    const marquee = Marquee();
+    app.appendChild(marquee);
   }
 
   let view;
