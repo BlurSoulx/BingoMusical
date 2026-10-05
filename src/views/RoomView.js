@@ -1,10 +1,18 @@
 import { getSocket, onRoomUpdate, startGame, onGameStarted, onNewMaster } from '../services/socketService.js';
 import { setState } from '../state/appState.js';
 import { buildCatalog } from '../services/spotifyService.js';
+import { genres, decades, presets, popularityLevels } from '../data/mockSongs.js';
 
 export function RoomView({ onNavigate, params }) {
   const { role, code, room: initialRoom } = params;
   let room = initialRoom;
+
+  const settings = {
+    preset: null,
+    genres: [],
+    decades: [],
+    popularity: 'mix',
+  };
 
   const el = document.createElement('div');
   el.className = 'view setup-view';
@@ -25,17 +33,56 @@ export function RoomView({ onNavigate, params }) {
         <h2 class="section-label">Jugadores (${room.players.length})</h2>
         <div id="player-list" style="display:flex;flex-direction:column;gap:var(--sp-2);">
           ${room.players.map((p) => `
-            <div style="display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);background:var(--color-surface-raised);border-radius:var(--radius-md);">
-              <span style="width:8px;height:8px;border-radius:50%;background:${p.role === 'master' ? 'var(--color-secondary)' : 'var(--color-success)'};"></span>
-              <span style="flex:1;font-weight:500;">${p.name}</span>
-              ${p.role === 'master' ? '<span style="font-size:var(--text-caption);color:var(--color-secondary);">HOST</span>' : ''}
+            <div style="display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);background:var(--color-surface-raised);border:var(--border-thin);box-shadow:var(--shadow-sm);">
+              <span style="width:8px;height:8px;border-radius:50%;background:${p.role === 'master' ? 'var(--color-secondary)' : 'var(--color-success)'};flex-shrink:0;"></span>
+              <span style="flex:1;font-weight:600;font-family:var(--font-heading);">${p.name}</span>
+              ${p.role === 'master' ? '<span style="font-size:var(--text-caption);font-family:var(--font-mono);font-weight:700;color:#000;background:var(--color-secondary);padding:1px 6px;border:var(--border-thin);">HOST</span>' : ''}
             </div>
           `).join('')}
         </div>
       </section>
 
       ${isMaster ? `
-        <section class="setup-section" style="width:100%;max-width:400px;margin-top:var(--sp-6);">
+        <section class="setup-section" style="width:100%;max-width:400px;">
+          <h2 class="section-label">Tipo de Bingo</h2>
+          <div class="preset-grid" id="presets" style="grid-template-columns:repeat(2,1fr);">
+            ${presets.map((p) => `
+              <button class="preset-card${settings.preset === p.id ? ' active' : ''}" data-preset="${p.id}" type="button">
+                <div class="preset-card-icon">${p.icon}</div>
+                <div class="preset-card-name">${p.name}</div>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="setup-section" style="width:100%;max-width:400px;">
+          <h2 class="section-label">Géneros</h2>
+          <div class="chip-group" id="genres">
+            ${genres.map((g) => `
+              <button class="chip${settings.genres.includes(g) ? ' active' : ''}" data-genre="${g}" type="button">${g}</button>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="setup-section" style="width:100%;max-width:400px;">
+          <h2 class="section-label">Décadas</h2>
+          <div class="chip-group" id="decades">
+            ${decades.map((d) => `
+              <button class="chip${settings.decades.includes(d) ? ' active' : ''}" data-decade="${d}" type="button">${d}</button>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="setup-section" style="width:100%;max-width:400px;">
+          <h2 class="section-label">Popularidad</h2>
+          <div class="chip-group" id="popularity">
+            ${popularityLevels.map((l) => `
+              <button class="chip${settings.popularity === l.id ? ' active' : ''}" data-popularity="${l.id}" type="button">${l.name}</button>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="setup-section" style="width:100%;max-width:400px;margin-top:var(--sp-4);">
           <button class="btn btn-primary btn-lg" id="btn-start" style="width:100%;">INICIAR PARTIDA</button>
           <p id="loading-msg" style="text-align:center;color:var(--color-muted);font-size:var(--text-small);margin-top:var(--sp-2);display:none;">Cargando canciones...</p>
         </section>
@@ -48,12 +95,61 @@ export function RoomView({ onNavigate, params }) {
     `;
 
     if (isMaster) {
+      el.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = presets.find((p) => p.id === btn.dataset.preset);
+          if (settings.preset === preset.id) {
+            settings.preset = null;
+            settings.genres = [];
+            settings.decades = [];
+          } else {
+            settings.preset = preset.id;
+            settings.genres = [...preset.genres];
+            settings.decades = [...preset.decades];
+          }
+          render();
+        });
+      });
+
+      el.querySelectorAll('[data-genre]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const g = btn.dataset.genre;
+          const idx = settings.genres.indexOf(g);
+          if (idx >= 0) settings.genres.splice(idx, 1);
+          else settings.genres.push(g);
+          settings.preset = null;
+          render();
+        });
+      });
+
+      el.querySelectorAll('[data-decade]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const d = btn.dataset.decade;
+          const idx = settings.decades.indexOf(d);
+          if (idx >= 0) settings.decades.splice(idx, 1);
+          else settings.decades.push(d);
+          settings.preset = null;
+          render();
+        });
+      });
+
+      el.querySelectorAll('[data-popularity]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          settings.popularity = btn.dataset.popularity;
+          render();
+        });
+      });
+
       el.querySelector('#btn-start').addEventListener('click', async () => {
         const msg = el.querySelector('#loading-msg');
         msg.style.display = 'block';
         msg.textContent = 'Buscando canciones...';
         try {
-          const songs = await buildCatalog({ genres: [], decades: [], popularity: 'mix' });
+          const songs = await buildCatalog({
+            genres: settings.genres,
+            decades: settings.decades,
+            popularity: settings.popularity,
+          });
           msg.textContent = 'Iniciando partida...';
           await startGame(songs);
         } catch (err) {

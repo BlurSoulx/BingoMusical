@@ -438,7 +438,6 @@
   background: var(--color-surface);
   border: var(--border-thick);
   border-radius: 0;
-  overflow: hidden;
   box-shadow: var(--shadow);
   width: 100%;
 }
@@ -599,7 +598,7 @@
   font-size: var(--text-caption);
   flex-wrap: wrap;
   justify-content: center;
-  margin-top: var(--sp-2);
+  margin-top: var(--sp-4);
 }
 
 .game-card-section {
@@ -852,7 +851,6 @@
 /* PLAYER GAME */
 .player-game {
   padding: 0 !important;
-  overflow: hidden;
   background: var(--color-bg);
   flex: 1;
 }
@@ -861,11 +859,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  height: 100vh;
-  height: 100dvh;
-  gap: var(--sp-2);
-  padding: var(--sp-3);
+  gap: var(--sp-5);
+  padding: var(--sp-4) var(--sp-3);
+  min-height: 100%;
 }
 
 .player-info-card {
@@ -873,7 +869,7 @@
   border: var(--border-thick);
   border-radius: 0;
   box-shadow: var(--shadow);
-  padding: var(--sp-2) var(--sp-4);
+  padding: var(--sp-1) var(--sp-4);
   text-align: center;
   flex-shrink: 0;
   transform: rotate(-1deg);
@@ -885,7 +881,6 @@
   font-size: clamp(0.7rem, 2.5vw, var(--text-body));
   font-weight: 800;
   color: #000;
-  margin-bottom: var(--sp-1);
   letter-spacing: 0.05em;
 }
 
@@ -894,6 +889,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--sp-3);
+  flex-wrap: nowrap;
 }
 
 .player-room-code {
@@ -921,32 +917,26 @@
   border: var(--border-thin);
   box-shadow: var(--shadow-sm);
   background: var(--color-surface);
-}
-
-.player-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-2);
   flex-shrink: 0;
-  width: 100%;
-  max-width: 420px;
+  margin-top: var(--sp-2);
 }
 
 .player-card-wrapper {
-  flex: 1 1 auto;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  max-height: calc(100dvh - 120px);
-  overflow: hidden;
-  width: 100%;
 }
 
 .player-card-wrapper .bingo-card {
   width: 100%;
   max-width: 420px;
   border-radius: 0;
+}
+
+.player-card-wrapper .bingo-card-grid {
+  gap: 2px;
+  padding: 3px;
 }
 
 @media (max-width: 480px) {
@@ -1003,6 +993,10 @@
     gap: var(--sp-3);
   }
 
+  .cards-grid {
+    gap: var(--sp-3);
+  }
+
   .game-view {
     padding: var(--sp-3);
     gap: var(--sp-3);
@@ -1022,14 +1016,30 @@
   }
 
   .bingo-cell {
-    min-height: 44px;
-    padding: 2px;
+    min-height: 0;
+    aspect-ratio: 1;
+    padding: var(--sp-1) 2px;
   }
 
   .bingo-cell-title {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     -webkit-line-clamp: 2;
-    line-height: 1.1;
+    line-height: 1.2;
+  }
+
+  .bingo-cell-artist {
+    font-size: 0.6rem;
+    -webkit-line-clamp: 1;
+  }
+
+  .bingo-card-number {
+    padding: var(--sp-2) var(--sp-1);
+    font-size: var(--text-caption);
+  }
+
+  .bingo-card-grid {
+    gap: 2px;
+    padding: var(--sp-2);
   }
 
   .bingo-cell-artist {
@@ -1048,15 +1058,17 @@
   }
 
   .player-info-card {
-    padding: var(--sp-2) var(--sp-3);
+    padding: var(--sp-1) var(--sp-3);
   }
 
   .player-instruction {
-    font-size: 0.65rem;
+    font-size: 0.6rem;
+    white-space: nowrap;
   }
 
   .player-meta {
     gap: var(--sp-2);
+    flex-wrap: nowrap;
   }
 
   .player-room-code,
@@ -1070,25 +1082,25 @@
   }
 
   .player-card-wrapper .bingo-card-grid {
-    gap: 2px;
-    padding: var(--sp-1);
+    gap: 1px;
+    padding: 2px;
   }
 
   .player-card-wrapper .bingo-cell {
-    min-height: 0;
-    aspect-ratio: 1 / 1;
+    min-height: 44px;
     padding: 2px;
   }
 
   .player-card-wrapper .bingo-cell-title {
-    font-size: clamp(0.55rem, 2.5vw, 0.75rem);
-    -webkit-line-clamp: 3;
-    line-height: 1.1;
+    font-size: 0.7rem;
+    -webkit-line-clamp: 2;
+    line-height: 1.15;
   }
 
   .player-card-wrapper .bingo-cell-artist {
-    font-size: clamp(0.45rem, 2vw, 0.6rem);
+    font-size: 0.5rem;
     margin-top: 1px;
+    -webkit-line-clamp: 1;
   }
 
   .player-card-wrapper .bingo-card-number {

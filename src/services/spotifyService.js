@@ -2,10 +2,18 @@ import { mockSongs } from '../data/mockSongs.js';
 
 let available = null;
 
+const BACKEND_URL = (import.meta.env.VITE_SOCKET_URL || '').replace(/\/+$/, '');
+
+function apiUrl(path) {
+  if (BACKEND_URL) return `${BACKEND_URL}${path}`;
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+  return `${base}${path}`;
+}
+
 export async function checkMusicService() {
   if (available !== null) return available;
   try {
-    const res = await fetch('/api/health');
+    const res = await fetch(apiUrl('/api/health'));
     const data = await res.json();
     available = data.status === 'ok';
   } catch {
@@ -15,7 +23,7 @@ export async function checkMusicService() {
 }
 
 export async function searchTracks(query, limit = 30) {
-  const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&limit=${limit}`);
+  const res = await fetch(apiUrl(`/api/search?q=${encodeURIComponent(query)}&limit=${limit}`));
   if (!res.ok) throw new Error('Search failed');
   const data = await res.json();
   return data.tracks || [];

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  base: '/BingoMusical/',
   root: '.',
   publicDir: 'public',
   server: {
@@ -15,6 +16,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: 'dist',
+    outDir: 'docs',
+    emptyOutDir: true,
   },
 });

@@ -51,8 +51,10 @@ export function MasterGameView({ onNavigate }) {
 
     el.innerHTML = `
       <div class="now-playing">
-        <div class="now-playing-label">🎧 MODO MASTER</div>
-        <div style="font-size:var(--text-caption);color:var(--color-secondary);margin-bottom:var(--sp-2);">Sala: ${onlineRoomCode}</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:var(--sp-3);margin-bottom:var(--sp-3);">
+          <div class="now-playing-label" style="margin-bottom:0;">🎧 MODO MASTER</div>
+          <div style="font-size:var(--text-caption);color:var(--color-secondary);font-family:var(--font-mono);font-weight:700;letter-spacing:0.1em;">SALA: ${onlineRoomCode}</div>
+        </div>
         <div class="now-playing-label">♪ NOW PLAYING</div>
         <div class="now-playing-song">${currentSong.title}</div>
         <div class="now-playing-artist">${currentSong.artist}</div>

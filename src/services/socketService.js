@@ -2,10 +2,17 @@ import { io } from 'socket.io-client';
 
 let socket = null;
 
+const BACKEND_URL = (import.meta.env.VITE_SOCKET_URL || '').replace(/\/+$/, '');
+
+function getSocketUrl() {
+  if (BACKEND_URL) return BACKEND_URL;
+  if (window.location.protocol === 'https:') return window.location.origin;
+  return `http://${window.location.hostname}:3001`;
+}
+
 export function getSocket() {
   if (!socket) {
-    const host = window.location.hostname;
-    socket = io(`http://${host}:3001`, { transports: ['websocket', 'polling'] });
+    socket = io(getSocketUrl(), { transports: ['websocket', 'polling'] });
   }
   return socket;
 }

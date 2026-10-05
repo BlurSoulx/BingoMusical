@@ -35,19 +35,17 @@ export function PlayerGameView({ onNavigate }) {
 
     el.innerHTML = `
       <div class="player-rotate-container">
-        <div class="player-top-row">
-          <div class="player-info-card">
-            <div class="player-instruction">♪ ESCUCHÁ Y TACHÁ</div>
-            <div class="player-meta">
-              <span class="player-room-code">${onlineRoomCode}</span>
-              <span class="player-song-count">${idx + 1}/${songs.length}</span>
-            </div>
+        <div class="player-info-card">
+          <div class="player-meta">
+            <span class="player-instruction">♪ ESCUCHÁ Y TACHÁ</span>
+            <span class="player-room-code">${onlineRoomCode}</span>
+            <span class="player-song-count">${idx + 1}/${songs.length}</span>
           </div>
-          <button class="btn btn-ghost btn-sm player-exit-btn" id="btn-exit">Salir</button>
         </div>
         <div class="player-card-wrapper">
           <div id="player-card">${card ? '' : '<p class="text-muted">Esperando cartón...</p>'}</div>
         </div>
+        <button class="btn btn-ghost btn-sm player-exit-btn" id="btn-exit">Salir</button>
       </div>
     `;
 
