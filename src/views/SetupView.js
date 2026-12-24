@@ -17,6 +17,28 @@ export function SetupView({ onNavigate }) {
       <p class="text-secondary">Personaliza tu partida de Music Bingo</p>
     </div>
 
+    <div class="tabs" role="tablist" aria-label="Cómo armar el bingo">
+      <button class="tab" type="button" role="tab" data-tab="playlist" aria-selected="false">Playlist</button>
+      <button class="tab" type="button" role="tab" data-tab="custom" aria-selected="false">Personalizado</button>
+    </div>
+
+    <div class="tab-panel" data-panel="playlist" hidden>
+      <section class="setup-section">
+        <h2 class="section-label">Playlist de YouTube</h2>
+        <label class="field-label" for="yt-playlist">URL de la playlist</label>
+        <input type="url" id="yt-playlist" class="nb-input" placeholder="https://youtube.com/playlist?list=..."
+               inputmode="url" autocomplete="off" spellcheck="false" enterkeyhint="go"
+               value="${settings.youtubePlaylist || ''}" />
+        <p class="field-help">El bingo usa esas canciones con audio real. Se van descargando mientras jugás.</p>
+        <p class="field-error" id="yt-error" hidden></p>
+      </section>
+      <div class="setup-footer">
+        <button class="btn btn-primary btn-lg" id="btn-create-playlist" style="width:100%;">CREAR BINGO</button>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="custom">
+
     <section class="setup-section">
       <h2 class="section-label">Tipo de Bingo</h2>
       <div class="preset-grid" id="presets"></div>
@@ -57,16 +79,6 @@ export function SetupView({ onNavigate }) {
     </section>
 
     <section class="setup-section">
-      <h2 class="section-label">Música de YouTube</h2>
-      <label class="field-label" for="yt-playlist">Playlist (opcional)</label>
-      <input type="url" id="yt-playlist" class="nb-input" placeholder="https://youtube.com/playlist?list=..."
-             inputmode="url" autocomplete="off" spellcheck="false" enterkeyhint="done"
-             value="${settings.youtubePlaylist || ''}" />
-      <p class="field-help">Si la pegás, el bingo usa esas canciones con audio real. Si la dejás vacía, se usan las de siempre.</p>
-      <p class="field-error" id="yt-error" hidden></p>
-    </section>
-
-    <section class="setup-section">
       <h2 class="section-label">Ajustes</h2>
       <div class="switch-list" id="settings-switches"></div>
     </section>
@@ -74,6 +86,7 @@ export function SetupView({ onNavigate }) {
     <div class="setup-footer">
       <button class="btn btn-secondary" id="btn-cancel">Cancelar</button>
       <button class="btn btn-primary" id="btn-preview">Ver Preview →</button>
+    </div>
     </div>
   `;
 
@@ -195,6 +208,43 @@ export function SetupView({ onNavigate }) {
   };
   ytInput.addEventListener('input', syncPlaylist);
   ytInput.addEventListener('change', syncPlaylist);
+
+  // Tabs: Playlist vs Personalizado
+  const tabButtons = Array.from(el.querySelectorAll('.tab'));
+  const tabPanels = Array.from(el.querySelectorAll('.tab-panel'));
+
+  function setTab(name) {
+    updateSettings({ source: name === 'playlist' ? 'playlist' : 'custom' });
+    tabButtons.forEach((btn) => {
+      const active = btn.dataset.tab === name;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    tabPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.panel !== name;
+    });
+  }
+
+  tabButtons.forEach((btn) => btn.addEventListener('click', () => setTab(btn.dataset.tab)));
+  setTab(settings.source === 'playlist' ? 'playlist' : 'custom');
+
+  // CREAR BINGO: directo a los cartones (la preview mostraria canciones de mentira)
+  el.querySelector('#btn-create-playlist').addEventListener('click', () => {
+    const url = ytInput.value.trim();
+    if (!url) {
+      ytError.textContent = 'Pegá la URL de tu playlist para crear el bingo.';
+      ytError.hidden = false;
+      ytInput.focus();
+      return;
+    }
+    if (!/youtube\.com|youtu\.be/.test(url)) {
+      ytError.textContent = 'Esa no parece una URL de YouTube.';
+      ytError.hidden = false;
+    return;
+    }
+    updateSettings({ youtubePlaylist: url, source: 'playlist' });
+    onNavigate('cards');
+  });
 
   // Ajustes: sonido y orden aleatorio
   const switchList = el.querySelector('#settings-switches');

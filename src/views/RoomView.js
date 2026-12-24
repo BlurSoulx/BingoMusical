@@ -263,6 +263,7 @@ export function RoomView({ onNavigate, params }) {
         try {
           const songs = await buildCatalog({
             youtubePlaylist: settings.youtubePlaylist,
+            source: settings.youtubePlaylist ? 'playlist' : 'custom',
             genres: settings.genres,
             decades: settings.decades,
             popularity: settings.popularity,

@@ -1,5 +1,6 @@
 import { getState } from '../state/appState.js';
 import { shuffle } from '../utils/random.js';
+import { dealCards } from '../utils/bingoGenerator.js';
 import { mockSongs } from '../data/mockSongs.js';
 import { BingoCard } from '../components/BingoCard.js';
 
@@ -16,7 +17,7 @@ export function PreviewView({ onNavigate }) {
     number: '?',
     rows,
     cols,
-    grid: generatePreviewGrid(pool, rows, cols),
+    grid: sampleGrid(pool, rows, cols),
   };
 
   el.innerHTML = `
@@ -55,6 +56,13 @@ export function PreviewView({ onNavigate }) {
   el.querySelector('#btn-generate').addEventListener('click', () => onNavigate('cards'));
 
   return el;
+}
+
+// Mismo reparto que los cartones reales (y sin repetir dentro del carton).
+function sampleGrid(pool, rows, cols) {
+  const card = dealCards(pool, 1, rows, cols)[0];
+  if (card) return card.grid;
+  return generatePreviewGrid(pool, rows, cols);
 }
 
 function generatePreviewGrid(pool, rows, cols) {

@@ -14,6 +14,8 @@ const state = {
     sound: true,
     shuffle: true,
     // URL de playlist de YouTube (vacía = catálogo normal)
+    // 'playlist' = usa la playlist de YouTube; 'custom' = géneros/décadas de siempre
+    source: 'custom',
     youtubePlaylist: '',
   },
   songs: [],

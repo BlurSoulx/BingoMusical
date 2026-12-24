@@ -25,7 +25,7 @@ export async function searchTracks(query, limit = 30) {
 
 export async function buildCatalog(settings) {
   // Playlist de YouTube: manda sobre Spotify/mock y usa el backend yt-dlp.
-  if (settings && settings.youtubePlaylist) {
+  if (settings && settings.source === 'playlist' && settings.youtubePlaylist) {
     const videos = await fetchYtPlaylist(settings.youtubePlaylist);
     const songs = videos.map((v) => ({
       id: `yt-${v.id}`,

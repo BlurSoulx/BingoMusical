@@ -4,6 +4,7 @@ import cors from 'cors';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import { shuffle } from './src/utils/random.js';
+import { dealCards, unionOfCards } from './src/utils/bingoGenerator.js';
 import { ytRouter, checkTools } from './ytService.js';
 
 const app = express();
@@ -38,20 +39,6 @@ function sanitizeRoom(room) {
   };
 }
 
-function generateCardForPlayer(songs, rows, cols) {
-  const cellsNeeded = rows * cols;
-  const available = shuffle(songs);
-  const selected = available.slice(0, Math.min(cellsNeeded, available.length));
-  while (selected.length < cellsNeeded) selected.push(songs[selected.length % songs.length]);
-  const shuffled = shuffle(selected);
-  const grid = [];
-  for (let r = 0; r < rows; r++) {
-    const row = [];
-    for (let c = 0; c < cols; c++) row.push(shuffled[r * cols + c]);
-    grid.push(row);
-  }
-  return { rows, cols, grid };
-}
 
 function checkBingo(markedCells, rows, cols) {
   const grid = Array.from({ length: rows }, () => Array(cols).fill(false));
@@ -188,16 +175,24 @@ io.on('connection', (socket) => {
   socket.on('start-game', ({ songs, cardRows, cardCols }, callback) => {
     const room = rooms.get(socket.roomCode);
     if (!room || socket.id !== room.masterId) return;
-    room.songs = shuffle(songs || []);
+    const catalog = shuffle(songs || []);
     room.state = 'playing';
     room.currentSongIndex = 0;
     room.markedSongs = {};
     room.winners = [];
     const rows = cardRows || 5;
     const cols = cardCols || 3;
-    room.players.forEach((p) => {
-      if (p.role !== 'master') p.card = generateCardForPlayer(room.songs, rows, cols);
+
+    // Reparto equilibrado con la MISMA funcion que usa el cliente.
+    const players = room.players.filter((p) => p.role !== 'master');
+    const cards = dealCards(catalog, players.length, rows, cols);
+    players.forEach((p, i) => {
+      p.card = cards[i] || null;
     });
+
+    // Se reproduce solo la union de los cartones: nada de temas que nadie tiene.
+    const union = unionOfCards(cards);
+    room.songs = union.length > 0 ? shuffle(union) : catalog;
     io.to(room.code).emit('game-started', { songs: room.songs, currentSongIndex: 0 });
     room.players.forEach((p) => {
       if (p.role !== 'master' && p.card) io.to(p.id).emit('your-card', p.card);

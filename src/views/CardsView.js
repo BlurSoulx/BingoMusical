@@ -41,6 +41,16 @@ async function loadSongsAndGenerate(el, settings, onNavigate) {
     await new Promise((r) => setTimeout(r, 300));
 
     const cards = generateCards(catalog, settings);
+    if (cards.length === 0) {
+      const needed = (settings.cardRows || 5) * (settings.cardCols || 3);
+      const h1 = el.querySelector('.cards-header h1');
+      if (h1) h1.textContent = 'Faltan canciones';
+      statusEl.textContent =
+        'Solo hay ' + catalog.length + ' canciones y el cartón necesita ' + needed +
+        '. Ampliá géneros, achicá el cartón o usá una playlist más larga.';
+      statusEl.classList.add('field-error');
+      return;
+    }
     setState({ bingoCards: cards });
 
     renderCards(el, cards, onNavigate);
@@ -48,7 +58,7 @@ async function loadSongsAndGenerate(el, settings, onNavigate) {
     console.error('Error loading songs:', err);
 
     // Playlist de YouTube: si falla lo decimos claro en vez de caer en datos locales.
-    if (settings.youtubePlaylist) {
+    if (settings.source === 'playlist' && settings.youtubePlaylist) {
       const h1 = el.querySelector('.cards-header h1');
       if (h1) h1.textContent = 'No se pudo leer la playlist';
       statusEl.textContent = (err && err.message) || 'Revisá la URL de la playlist.';
