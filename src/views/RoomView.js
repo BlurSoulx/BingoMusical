@@ -17,6 +17,8 @@ export function RoomView({ onNavigate, params }) {
 
   const settings = {
     preset: null,
+    // 'playlist' = usa la playlist de YouTube; 'custom' = géneros/décadas
+    source: 'playlist',
     youtubePlaylist: '',
     genres: [],
     decades: [],
@@ -39,6 +41,7 @@ export function RoomView({ onNavigate, params }) {
 
   function syncSettings() {
     updateRoomSettings({
+      source: settings.source,
       youtubePlaylist: settings.youtubePlaylist,
       genres: settings.genres,
       decades: settings.decades,
@@ -95,55 +98,63 @@ export function RoomView({ onNavigate, params }) {
       </section>
 
       ${isMaster ? `
-        <section class="setup-section" style="width:100%;max-width:400px;">
-          <h2 class="section-label">Tipo de Bingo</h2>
-          <div class="preset-grid" id="presets" style="grid-template-columns:repeat(2,1fr);">
-            ${presets.map((p) => `
-              <button class="preset-card${settings.preset === p.id ? ' active' : ''}" data-preset="${p.id}" type="button">
-                <div class="preset-card-icon">${p.icon}</div>
-                <div class="preset-card-name">${p.name}</div>
-              </button>
-            `).join('')}
-          </div>
-        </section>
+        <div class="tabs" role="tablist" aria-label="Cómo armar el bingo" style="width:100%;max-width:400px;">
+          <button class="tab${settings.source === 'playlist' ? ' is-active' : ''}" type="button" role="tab" data-tab="playlist" aria-selected="${settings.source === 'playlist'}">Playlist</button>
+          <button class="tab${settings.source !== 'playlist' ? ' is-active' : ''}" type="button" role="tab" data-tab="custom" aria-selected="${settings.source !== 'playlist'}">Personalizado</button>
+        </div>
 
-        <section class="setup-section" style="width:100%;max-width:400px;">
-          <h2 class="section-label">Géneros</h2>
-          <div id="genres"></div>
-        </section>
+        <div class="tab-panel" data-panel="playlist" style="width:100%;max-width:400px;"${settings.source === 'playlist' ? '' : ' hidden'}>
+          <section class="setup-section">
+            <h2 class="section-label">Playlist de YouTube</h2>
+            <input type="url" id="yt-playlist" class="nb-input" aria-label="URL de la playlist" placeholder="https://youtube.com/playlist?list=..."
+                   inputmode="url" autocomplete="off" spellcheck="false" enterkeyhint="done"
+                   value="${settings.youtubePlaylist || ''}" />
+            <p class="field-help">El bingo usa esas canciones con audio real. Se van descargando mientras jugás.</p>
+            <p class="field-error" id="yt-error" hidden></p>
+          </section>
+        </div>
 
-        <section class="setup-section" style="width:100%;max-width:400px;">
-          <h2 class="section-label">Décadas</h2>
-          <div id="decades"></div>
-        </section>
+        <div class="tab-panel" data-panel="custom" style="width:100%;max-width:400px;"${settings.source === 'playlist' ? ' hidden' : ''}>
+          <section class="setup-section">
+            <h2 class="section-label">Tipo de Bingo</h2>
+            <div class="preset-grid" id="presets" style="grid-template-columns:repeat(2,1fr);">
+              ${presets.map((p) => `
+                <button class="preset-card${settings.preset === p.id ? ' active' : ''}" data-preset="${p.id}" type="button">
+                  <div class="preset-card-icon">${p.icon}</div>
+                  <div class="preset-card-name">${p.name}</div>
+                </button>
+              `).join('')}
+            </div>
+          </section>
 
-        <section class="setup-section" style="width:100%;max-width:400px;">
-          <h2 class="section-label">Popularidad</h2>
-          <div class="chip-group" id="popularity">
-            ${popularityLevels.map((l) => `
-              <button class="chip${settings.popularity === l.id ? ' active' : ''}" data-popularity="${l.id}" type="button">${l.name}</button>
-            `).join('')}
-          </div>
-        </section>
+          <section class="setup-section">
+            <h2 class="section-label">Géneros</h2>
+            <div id="genres"></div>
+          </section>
 
-        <section class="setup-section" style="width:100%;max-width:400px;">
-          <h2 class="section-label">Música de YouTube</h2>
-          <label class="field-label" for="yt-playlist">Playlist (opcional)</label>
-          <input type="url" id="yt-playlist" class="nb-input" placeholder="https://youtube.com/playlist?list=..."
-                 inputmode="url" autocomplete="off" spellcheck="false" enterkeyhint="done"
-                 value="${settings.youtubePlaylist || ''}" />
-          <p class="field-help">Si la pegás, la partida usa esas canciones con audio real. Si la dejás vacía, se usan las de siempre.</p>
-          <p class="field-error" id="yt-error" hidden></p>
-        </section>
+          <section class="setup-section">
+            <h2 class="section-label">Décadas</h2>
+            <div id="decades"></div>
+          </section>
 
-        <section class="setup-section" style="width:100%;max-width:400px;">
-          <h2 class="section-label">Tamaño del Cartón</h2>
-          <div class="chip-group" id="card-size">
-            ${cardSizes.map((s) => `
-              <button class="chip${settings.cardRows === s.rows && settings.cardCols === s.cols ? ' active' : ''}" data-rows="${s.rows}" data-cols="${s.cols}" type="button">${s.name}</button>
-            `).join('')}
-          </div>
-        </section>
+          <section class="setup-section">
+            <h2 class="section-label">Popularidad</h2>
+            <div class="chip-group" id="popularity">
+              ${popularityLevels.map((l) => `
+                <button class="chip${settings.popularity === l.id ? ' active' : ''}" data-popularity="${l.id}" type="button">${l.name}</button>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="setup-section">
+            <h2 class="section-label">Tamaño del Cartón</h2>
+            <div class="chip-group" id="card-size">
+              ${cardSizes.map((s) => `
+                <button class="chip${settings.cardRows === s.rows && settings.cardCols === s.cols ? ' active' : ''}" data-rows="${s.rows}" data-cols="${s.cols}" type="button">${s.name}</button>
+              `).join('')}
+            </div>
+          </section>
+        </div>
 
         <section class="setup-section" style="width:100%;max-width:400px;margin-top:var(--sp-4);">
           <button class="btn btn-primary btn-lg" id="btn-start" style="width:100%;">INICIAR PARTIDA</button>
@@ -176,6 +187,14 @@ export function RoomView({ onNavigate, params }) {
     `;
 
     if (isMaster) {
+      el.querySelectorAll('.tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          settings.source = btn.dataset.tab === 'playlist' ? 'playlist' : 'custom';
+          syncSettings();
+          render();
+        });
+      });
+
       el.querySelectorAll('[data-preset]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const preset = presets.find((p) => p.id === btn.dataset.preset);
@@ -263,7 +282,7 @@ export function RoomView({ onNavigate, params }) {
         try {
           const songs = await buildCatalog({
             youtubePlaylist: settings.youtubePlaylist,
-            source: settings.youtubePlaylist ? 'playlist' : 'custom',
+            source: settings.source,
             genres: settings.genres,
             decades: settings.decades,
             popularity: settings.popularity,

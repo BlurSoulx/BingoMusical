@@ -1,4 +1,4 @@
-var e=Object.defineProperty,t=(t,n)=>{let r={};for(var i in t)e(r,i,{get:t[i],enumerable:!0});return n||e(r,Symbol.toStringTag,{value:`Module`}),r};(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var n=new Map,r={currentView:`home`,settings:{preset:null,genres:[],decades:[],region:null,cardRows:5,cardCols:3,cardCount:4,popularity:`mix`,sound:!0,shuffle:!0,source:`custom`,youtubePlaylist:``},songs:[],bingoCards:[],currentCard:null,playOrder:null,currentSongIndex:0,carouselIndex:0,markedSongs:{},playedSongs:new Set,isLoading:!1,loadingMessage:``,onlineSongs:[],onlineCurrentSongIndex:0,onlineRole:null,onlineRoomCode:null,onlineCard:null,onlineMarkedSongs:{}};function i(){return r}function a(e){Object.assign(r,e),s()}function o(e){Object.assign(r.settings,e),s()}function s(){n.forEach(e=>{e.forEach(e=>e(r))})}function c(){let e=document.createElement(`div`);e.className=`marquee-bar marquee-bar--top`;let t=`♫ BINGO MUSICAL `.repeat(20);return e.innerHTML=`
+var e=Object.defineProperty,t=(t,n)=>{let r={};for(var i in t)e(r,i,{get:t[i],enumerable:!0});return n||e(r,Symbol.toStringTag,{value:`Module`}),r};(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var n=new Map,r={currentView:`home`,settings:{preset:null,genres:[],decades:[],region:null,cardRows:5,cardCols:3,cardCount:4,popularity:`mix`,sound:!0,shuffle:!0,source:`playlist`,youtubePlaylist:``},songs:[],bingoCards:[],currentCard:null,playOrder:null,currentSongIndex:0,carouselIndex:0,markedSongs:{},playedSongs:new Set,isLoading:!1,loadingMessage:``,onlineSongs:[],onlineCurrentSongIndex:0,onlineRole:null,onlineRoomCode:null,onlineCard:null,onlineMarkedSongs:{}};function i(){return r}function a(e){Object.assign(r,e),s()}function o(e){Object.assign(r.settings,e),s()}function s(){n.forEach(e=>{e.forEach(e=>e(r))})}function c(){let e=document.createElement(`div`);e.className=`marquee-bar marquee-bar--top`;let t=`♫ BINGO MUSICAL `.repeat(20);return e.innerHTML=`
     <div class="marquee-row">
       <div class="marquee-track">${t}${t}</div>
     </div>
@@ -34,8 +34,7 @@ var e=Object.defineProperty,t=(t,n)=>{let r={};for(var i in t)e(r,i,{get:t[i],en
     <div class="tab-panel" data-panel="playlist" hidden>
       <section class="setup-section">
         <h2 class="section-label">Playlist de YouTube</h2>
-        <label class="field-label" for="yt-playlist">URL de la playlist</label>
-        <input type="url" id="yt-playlist" class="nb-input" placeholder="https://youtube.com/playlist?list=..."
+        <input type="url" id="yt-playlist" class="nb-input" aria-label="URL de la playlist" placeholder="https://youtube.com/playlist?list=..."
                inputmode="url" autocomplete="off" spellcheck="false" enterkeyhint="go"
                value="${t.youtubePlaylist||``}" />
         <p class="field-help">El bingo usa esas canciones con audio real. Se van descargando mientras jugás.</p>
@@ -269,7 +268,7 @@ var e=Object.defineProperty,t=(t,n)=>{let r={};for(var i in t)e(r,i,{get:t[i],en
     <div class="online-solo">
       <button class="btn btn-ghost btn-sm" id="btn-local">Jugar sin conexión</button>
     </div>
-  `;let n=t.querySelector(`#conn-status`),r=t.querySelector(`#btn-retry`),i=t.querySelector(`#player-name`),a=t.querySelector(`#room-code`),o=e=>t.querySelector(`#`+e);function s(e,t){let n=o(e);n.textContent=t,n.hidden=!1}function c(){[`name-error`,`create-error`,`join-error`].forEach(e=>{let t=o(e);t.hidden=!0,t.textContent=``})}function l(){let e=i.value.trim();return e?(o(`name-error`).hidden=!0,e):(s(`name-error`,`Poné tu nombre para que los demás te reconozcan.`),i.focus(),null)}i.addEventListener(`input`,()=>{i.value.trim()&&(o(`name-error`).hidden=!0)}),a.addEventListener(`input`,()=>{let e=a.value.toUpperCase().replace(/[^A-Z0-9]/g,``).slice(0,4);e!==a.value&&(a.value=e),e.length===4&&(o(`join-error`).hidden=!0)}),a.addEventListener(`keydown`,e=>{e.key===`Enter`&&t.querySelector(`#btn-join`).click()}),i.addEventListener(`keydown`,e=>{e.key===`Enter`&&t.querySelector(`#btn-create`).focus()});function u(e){n.dataset.state=e,n.textContent=e===`live`?`Live`:`Offline`}function d(){let e=Q();if(e.connected){u(`live`),r.style.display=`none`;return}u(`offline`),r.style.display=`none`,e.once(`connect`,()=>{u(`live`),r.style.display=`none`}),e.once(`connect_error`,()=>{u(`offline`),r.style.display=`block`})}return d(),r.addEventListener(`click`,()=>{bn(),d()}),t.querySelector(`#btn-back`).addEventListener(`click`,()=>e(`home`)),t.querySelector(`#btn-local`).addEventListener(`click`,()=>e(`setup`)),t.querySelector(`#btn-create`).addEventListener(`click`,async()=>{c();let t=l();if(t)try{let n=await xn(t,{});if(n.error)return s(`create-error`,n.error);localStorage.setItem(`bingo-session`,JSON.stringify({code:n.code,playerName:t,role:`master`})),e(`room`,{role:`master`,code:n.code,room:n.room})}catch{s(`create-error`,`No se pudo conectar al servidor. Asegurate de que el server esté corriendo.`)}}),t.querySelector(`#btn-join`).addEventListener(`click`,async()=>{c();let t=l();if(!t)return;let n=a.value.trim().toUpperCase();if(n.length<4){s(`join-error`,`El código tiene 4 letras. Ej: 9RYJ`),a.focus();return}try{let r=await Sn(n,t);if(r.error)return s(`join-error`,r.error);localStorage.setItem(`bingo-session`,JSON.stringify({code:r.code,playerName:t,role:`player`})),e(`room`,{role:`player`,code:r.code,room:r.room})}catch{s(`join-error`,`No se pudo conectar al servidor.`)}}),t}function In({onNavigate:e,params:t}){let{role:n,code:r,room:i}=t,o=i,s=[{id:`small`,name:`Chico · 3×3`,rows:3,cols:3},{id:`classic`,name:`Clásico · 3×5`,rows:5,cols:3},{id:`big`,name:`Grande · 5×5`,rows:5,cols:5}],c={preset:null,youtubePlaylist:``,genres:[],decades:[],popularity:`mix`,cardRows:5,cardCols:3},l=i&&i.settings||{};Object.keys(l).forEach(e=>{l[e]!==void 0&&(c[e]=l[e])});let u=document.createElement(`div`);u.className=`view setup-view`,u.style.alignItems=`center`;let d=[],m=new Set((i.players||[]).map(e=>e.id)),v=!1;function y(){wn({youtubePlaylist:c.youtubePlaylist,genres:c.genres,decades:c.decades,popularity:c.popularity,cardRows:c.cardRows,cardCols:c.cardCols}).catch(()=>{})}function b(){let e=o.settings||{},t=[];if(e.cardCols&&e.cardRows&&t.push(`Cartón ${e.cardCols}×${e.cardRows}`),e.genres&&e.genres.length>0&&t.push(e.genres.join(` · `)),e.decades&&e.decades.length>0&&t.push(e.decades.join(` · `)),e.popularity){let n=g.find(t=>t.id===e.popularity);t.push(n?n.name:e.popularity)}return t}function x(){let t=u.scrollTop,i=n===`master`,l=c.cardRows*c.cardCols,d=b();if(u.innerHTML=`
+  `;let n=t.querySelector(`#conn-status`),r=t.querySelector(`#btn-retry`),i=t.querySelector(`#player-name`),a=t.querySelector(`#room-code`),o=e=>t.querySelector(`#`+e);function s(e,t){let n=o(e);n.textContent=t,n.hidden=!1}function c(){[`name-error`,`create-error`,`join-error`].forEach(e=>{let t=o(e);t.hidden=!0,t.textContent=``})}function l(){let e=i.value.trim();return e?(o(`name-error`).hidden=!0,e):(s(`name-error`,`Poné tu nombre para que los demás te reconozcan.`),i.focus(),null)}i.addEventListener(`input`,()=>{i.value.trim()&&(o(`name-error`).hidden=!0)}),a.addEventListener(`input`,()=>{let e=a.value.toUpperCase().replace(/[^A-Z0-9]/g,``).slice(0,4);e!==a.value&&(a.value=e),e.length===4&&(o(`join-error`).hidden=!0)}),a.addEventListener(`keydown`,e=>{e.key===`Enter`&&t.querySelector(`#btn-join`).click()}),i.addEventListener(`keydown`,e=>{e.key===`Enter`&&t.querySelector(`#btn-create`).focus()});function u(e){n.dataset.state=e,n.textContent=e===`live`?`Live`:`Offline`}function d(){let e=Q();if(e.connected){u(`live`),r.style.display=`none`;return}u(`offline`),r.style.display=`none`,e.once(`connect`,()=>{u(`live`),r.style.display=`none`}),e.once(`connect_error`,()=>{u(`offline`),r.style.display=`block`})}return d(),r.addEventListener(`click`,()=>{bn(),d()}),t.querySelector(`#btn-back`).addEventListener(`click`,()=>e(`home`)),t.querySelector(`#btn-local`).addEventListener(`click`,()=>e(`setup`)),t.querySelector(`#btn-create`).addEventListener(`click`,async()=>{c();let t=l();if(t)try{let n=await xn(t,{});if(n.error)return s(`create-error`,n.error);localStorage.setItem(`bingo-session`,JSON.stringify({code:n.code,playerName:t,role:`master`})),e(`room`,{role:`master`,code:n.code,room:n.room})}catch{s(`create-error`,`No se pudo conectar al servidor. Asegurate de que el server esté corriendo.`)}}),t.querySelector(`#btn-join`).addEventListener(`click`,async()=>{c();let t=l();if(!t)return;let n=a.value.trim().toUpperCase();if(n.length<4){s(`join-error`,`El código tiene 4 letras. Ej: 9RYJ`),a.focus();return}try{let r=await Sn(n,t);if(r.error)return s(`join-error`,r.error);localStorage.setItem(`bingo-session`,JSON.stringify({code:r.code,playerName:t,role:`player`})),e(`room`,{role:`player`,code:r.code,room:r.room})}catch{s(`join-error`,`No se pudo conectar al servidor.`)}}),t}function In({onNavigate:e,params:t}){let{role:n,code:r,room:i}=t,o=i,s=[{id:`small`,name:`Chico · 3×3`,rows:3,cols:3},{id:`classic`,name:`Clásico · 3×5`,rows:5,cols:3},{id:`big`,name:`Grande · 5×5`,rows:5,cols:5}],c={preset:null,source:`playlist`,youtubePlaylist:``,genres:[],decades:[],popularity:`mix`,cardRows:5,cardCols:3},l=i&&i.settings||{};Object.keys(l).forEach(e=>{l[e]!==void 0&&(c[e]=l[e])});let u=document.createElement(`div`);u.className=`view setup-view`,u.style.alignItems=`center`;let d=[],m=new Set((i.players||[]).map(e=>e.id)),v=!1;function y(){wn({source:c.source,youtubePlaylist:c.youtubePlaylist,genres:c.genres,decades:c.decades,popularity:c.popularity,cardRows:c.cardRows,cardCols:c.cardCols}).catch(()=>{})}function b(){let e=o.settings||{},t=[];if(e.cardCols&&e.cardRows&&t.push(`Cartón ${e.cardCols}×${e.cardRows}`),e.genres&&e.genres.length>0&&t.push(e.genres.join(` · `)),e.decades&&e.decades.length>0&&t.push(e.decades.join(` · `)),e.popularity){let n=g.find(t=>t.id===e.popularity);t.push(n?n.name:e.popularity)}return t}function x(){let t=u.scrollTop,i=n===`master`,l=c.cardRows*c.cardCols,d=b();if(u.innerHTML=`
       <div class="setup-header" style="text-align:center;width:100%;">
         <h1>SALA</h1>
         <div style="font-family:var(--font-display);font-size:clamp(2rem,6vw,4rem);font-weight:900;letter-spacing:0.15em;color:var(--color-accent);margin:var(--sp-4) 0;">${r}</div>
@@ -298,55 +297,63 @@ var e=Object.defineProperty,t=(t,n)=>{let r={};for(var i in t)e(r,i,{get:t[i],en
       </section>
 
       ${i?`
-        <section class="setup-section" style="width:100%;max-width:400px;">
-          <h2 class="section-label">Tipo de Bingo</h2>
-          <div class="preset-grid" id="presets" style="grid-template-columns:repeat(2,1fr);">
-            ${h.map(e=>`
-              <button class="preset-card${c.preset===e.id?` active`:``}" data-preset="${e.id}" type="button">
-                <div class="preset-card-icon">${e.icon}</div>
-                <div class="preset-card-name">${e.name}</div>
-              </button>
-            `).join(``)}
-          </div>
-        </section>
+        <div class="tabs" role="tablist" aria-label="Cómo armar el bingo" style="width:100%;max-width:400px;">
+          <button class="tab${c.source===`playlist`?` is-active`:``}" type="button" role="tab" data-tab="playlist" aria-selected="${c.source===`playlist`}">Playlist</button>
+          <button class="tab${c.source===`playlist`?``:` is-active`}" type="button" role="tab" data-tab="custom" aria-selected="${c.source!==`playlist`}">Personalizado</button>
+        </div>
 
-        <section class="setup-section" style="width:100%;max-width:400px;">
-          <h2 class="section-label">Géneros</h2>
-          <div id="genres"></div>
-        </section>
+        <div class="tab-panel" data-panel="playlist" style="width:100%;max-width:400px;"${c.source===`playlist`?``:` hidden`}>
+          <section class="setup-section">
+            <h2 class="section-label">Playlist de YouTube</h2>
+            <input type="url" id="yt-playlist" class="nb-input" aria-label="URL de la playlist" placeholder="https://youtube.com/playlist?list=..."
+                   inputmode="url" autocomplete="off" spellcheck="false" enterkeyhint="done"
+                   value="${c.youtubePlaylist||``}" />
+            <p class="field-help">El bingo usa esas canciones con audio real. Se van descargando mientras jugás.</p>
+            <p class="field-error" id="yt-error" hidden></p>
+          </section>
+        </div>
 
-        <section class="setup-section" style="width:100%;max-width:400px;">
-          <h2 class="section-label">Décadas</h2>
-          <div id="decades"></div>
-        </section>
+        <div class="tab-panel" data-panel="custom" style="width:100%;max-width:400px;"${c.source===`playlist`?` hidden`:``}>
+          <section class="setup-section">
+            <h2 class="section-label">Tipo de Bingo</h2>
+            <div class="preset-grid" id="presets" style="grid-template-columns:repeat(2,1fr);">
+              ${h.map(e=>`
+                <button class="preset-card${c.preset===e.id?` active`:``}" data-preset="${e.id}" type="button">
+                  <div class="preset-card-icon">${e.icon}</div>
+                  <div class="preset-card-name">${e.name}</div>
+                </button>
+              `).join(``)}
+            </div>
+          </section>
 
-        <section class="setup-section" style="width:100%;max-width:400px;">
-          <h2 class="section-label">Popularidad</h2>
-          <div class="chip-group" id="popularity">
-            ${g.map(e=>`
-              <button class="chip${c.popularity===e.id?` active`:``}" data-popularity="${e.id}" type="button">${e.name}</button>
-            `).join(``)}
-          </div>
-        </section>
+          <section class="setup-section">
+            <h2 class="section-label">Géneros</h2>
+            <div id="genres"></div>
+          </section>
 
-        <section class="setup-section" style="width:100%;max-width:400px;">
-          <h2 class="section-label">Música de YouTube</h2>
-          <label class="field-label" for="yt-playlist">Playlist (opcional)</label>
-          <input type="url" id="yt-playlist" class="nb-input" placeholder="https://youtube.com/playlist?list=..."
-                 inputmode="url" autocomplete="off" spellcheck="false" enterkeyhint="done"
-                 value="${c.youtubePlaylist||``}" />
-          <p class="field-help">Si la pegás, la partida usa esas canciones con audio real. Si la dejás vacía, se usan las de siempre.</p>
-          <p class="field-error" id="yt-error" hidden></p>
-        </section>
+          <section class="setup-section">
+            <h2 class="section-label">Décadas</h2>
+            <div id="decades"></div>
+          </section>
 
-        <section class="setup-section" style="width:100%;max-width:400px;">
-          <h2 class="section-label">Tamaño del Cartón</h2>
-          <div class="chip-group" id="card-size">
-            ${s.map(e=>`
-              <button class="chip${c.cardRows===e.rows&&c.cardCols===e.cols?` active`:``}" data-rows="${e.rows}" data-cols="${e.cols}" type="button">${e.name}</button>
-            `).join(``)}
-          </div>
-        </section>
+          <section class="setup-section">
+            <h2 class="section-label">Popularidad</h2>
+            <div class="chip-group" id="popularity">
+              ${g.map(e=>`
+                <button class="chip${c.popularity===e.id?` active`:``}" data-popularity="${e.id}" type="button">${e.name}</button>
+              `).join(``)}
+            </div>
+          </section>
+
+          <section class="setup-section">
+            <h2 class="section-label">Tamaño del Cartón</h2>
+            <div class="chip-group" id="card-size">
+              ${s.map(e=>`
+                <button class="chip${c.cardRows===e.rows&&c.cardCols===e.cols?` active`:``}" data-rows="${e.rows}" data-cols="${e.cols}" type="button">${e.name}</button>
+              `).join(``)}
+            </div>
+          </section>
+        </div>
 
         <section class="setup-section" style="width:100%;max-width:400px;margin-top:var(--sp-4);">
           <button class="btn btn-primary btn-lg" id="btn-start" style="width:100%;">INICIAR PARTIDA</button>
@@ -376,7 +383,7 @@ var e=Object.defineProperty,t=(t,n)=>{let r={};for(var i in t)e(r,i,{get:t[i],en
       <section class="setup-section" style="width:100%;max-width:400px;text-align:center;">
         <button class="btn btn-ghost btn-sm" id="btn-leave">Salir de la sala</button>
       </section>
-    `,i){u.querySelectorAll(`[data-preset]`).forEach(e=>{e.addEventListener(`click`,()=>{let t=h.find(t=>t.id===e.dataset.preset);c.preset===t.id?(c.preset=null,c.genres=[],c.decades=[]):(c.preset=t.id,c.genres=[...t.genres],c.decades=[...t.decades]),y(),x()})});let e=_({options:f.map(e=>({value:e,label:e})),selected:[...c.genres],multi:!0,placeholder:`Todos los géneros`,onChange:e=>{c.genres=e,c.preset=null,y()}});u.querySelector(`#genres`).appendChild(e.el);let t=_({options:p.map(e=>({value:e,label:e})),selected:[...c.decades],multi:!0,placeholder:`Todas las décadas`,onChange:e=>{c.decades=e,c.preset=null,y()}});u.querySelector(`#decades`).appendChild(t.el),u.querySelectorAll(`[data-popularity]`).forEach(e=>{e.addEventListener(`click`,()=>{c.popularity=e.dataset.popularity,y(),x()})});let n=u.querySelector(`#yt-playlist`),r=u.querySelector(`#yt-error`);n&&(n.addEventListener(`input`,()=>{let e=n.value.trim();c.youtubePlaylist=e,e&&!/youtube\.com|youtu\.be/.test(e)?(r.textContent=`Esa no parece una URL de YouTube.`,r.hidden=!1):r.hidden=!0}),n.addEventListener(`change`,()=>y())),u.querySelectorAll(`#card-size [data-rows]`).forEach(e=>{e.addEventListener(`click`,()=>{c.cardRows=parseInt(e.dataset.rows,10),c.cardCols=parseInt(e.dataset.cols,10),y(),x()})}),u.querySelector(`#btn-start`).addEventListener(`click`,async()=>{if(v)return;v=!0;let e=u.querySelector(`#loading-msg`),t=u.querySelector(`#start-error`);t.style.display=`none`,e.style.display=`block`,e.textContent=`Buscando canciones...`;try{let n=await Ce({youtubePlaylist:c.youtubePlaylist,source:c.youtubePlaylist?`playlist`:`custom`,genres:c.genres,decades:c.decades,popularity:c.popularity});if(!n||n.length<l){e.style.display=`none`,t.textContent=`Solo hay ${n?n.length:0} canciones para un cartón de ${l}. Ampliá géneros o décadas, o achicá el cartón.`,t.style.display=`block`,v=!1;return}e.textContent=`¡Listo! ${n.length} canciones. Iniciando partida...`,await Cn(n,c.cardRows,c.cardCols)}catch(n){e.style.display=`none`,t.textContent=`Error: `+n.message,t.style.display=`block`,v=!1}})}u.querySelector(`#btn-leave`).addEventListener(`click`,()=>{window.confirm(`¿Salir de la sala?`)&&(localStorage.removeItem(`bingo-session`),bn(),a({onlineSongs:[],onlineCurrentSongIndex:0,onlineRole:null,onlineRoomCode:null,onlineCard:null,onlineMarkedSongs:{}}),e(`home`))}),u.scrollTop=t}return x(),d.push(On(e=>{let t=Q().id,n=new Map(o.players.map(e=>[e.id,e.name])),r=new Map(e.players.map(e=>[e.id,e.name]));for(let[e,i]of r)!n.has(e)&&!m.has(e)&&e!==t&&X(`${i} se unió`,`success`),m.add(e);for(let[e,t]of n)r.has(e)||(X(`${t} salió`),m.delete(e));o=e,x()})),d.push(kn(({songs:t,currentSongIndex:i})=>{a({onlineSongs:t,onlineCurrentSongIndex:i,onlineRole:n,onlineRoomCode:r,onlineMarkedSongs:{}}),e(n===`master`?`master-game`:`player-game`)})),d.push(Pn(({playerId:t,playerName:n})=>{Q().id===t?(X(`Ahora sos el host`,`success`),e(`room`,{role:`master`,code:r,room:o})):X(`${n||`Otro jugador`} es el nuevo host`)})),u._cleanup=()=>d.forEach(e=>e()),u}function Ln({onNavigate:e}){let t=[],n={},r=0,o=!1,s=document.createElement(`div`);s.className=`view game-view`;function c(){window.confirm(`¿Salir de la partida? Los jugadores quedarán sin host.`)&&(localStorage.removeItem(`bingo-session`),D(),bn(),a({onlineSongs:[],onlineCurrentSongIndex:0,onlineRole:null,onlineRoomCode:null,onlineCard:null,onlineMarkedSongs:{}}),e(`home`))}function l(){let{onlineSongs:e,onlineCurrentSongIndex:u,onlineRoomCode:d}=i(),f=e||[],p=u||0,m=f[p],h=++r;if(!m){s.innerHTML=`<div class="now-playing"><p>No hay canciones</p></div>`;return}let g=he(m),_=!!g,v=Object.keys(n).length>0?`<div class="master-marks">
+    `,i){u.querySelectorAll(`.tab`).forEach(e=>{e.addEventListener(`click`,()=>{c.source=e.dataset.tab===`playlist`?`playlist`:`custom`,y(),x()})}),u.querySelectorAll(`[data-preset]`).forEach(e=>{e.addEventListener(`click`,()=>{let t=h.find(t=>t.id===e.dataset.preset);c.preset===t.id?(c.preset=null,c.genres=[],c.decades=[]):(c.preset=t.id,c.genres=[...t.genres],c.decades=[...t.decades]),y(),x()})});let e=_({options:f.map(e=>({value:e,label:e})),selected:[...c.genres],multi:!0,placeholder:`Todos los géneros`,onChange:e=>{c.genres=e,c.preset=null,y()}});u.querySelector(`#genres`).appendChild(e.el);let t=_({options:p.map(e=>({value:e,label:e})),selected:[...c.decades],multi:!0,placeholder:`Todas las décadas`,onChange:e=>{c.decades=e,c.preset=null,y()}});u.querySelector(`#decades`).appendChild(t.el),u.querySelectorAll(`[data-popularity]`).forEach(e=>{e.addEventListener(`click`,()=>{c.popularity=e.dataset.popularity,y(),x()})});let n=u.querySelector(`#yt-playlist`),r=u.querySelector(`#yt-error`);n&&(n.addEventListener(`input`,()=>{let e=n.value.trim();c.youtubePlaylist=e,e&&!/youtube\.com|youtu\.be/.test(e)?(r.textContent=`Esa no parece una URL de YouTube.`,r.hidden=!1):r.hidden=!0}),n.addEventListener(`change`,()=>y())),u.querySelectorAll(`#card-size [data-rows]`).forEach(e=>{e.addEventListener(`click`,()=>{c.cardRows=parseInt(e.dataset.rows,10),c.cardCols=parseInt(e.dataset.cols,10),y(),x()})}),u.querySelector(`#btn-start`).addEventListener(`click`,async()=>{if(v)return;v=!0;let e=u.querySelector(`#loading-msg`),t=u.querySelector(`#start-error`);t.style.display=`none`,e.style.display=`block`,e.textContent=`Buscando canciones...`;try{let n=await Ce({youtubePlaylist:c.youtubePlaylist,source:c.source,genres:c.genres,decades:c.decades,popularity:c.popularity});if(!n||n.length<l){e.style.display=`none`,t.textContent=`Solo hay ${n?n.length:0} canciones para un cartón de ${l}. Ampliá géneros o décadas, o achicá el cartón.`,t.style.display=`block`,v=!1;return}e.textContent=`¡Listo! ${n.length} canciones. Iniciando partida...`,await Cn(n,c.cardRows,c.cardCols)}catch(n){e.style.display=`none`,t.textContent=`Error: `+n.message,t.style.display=`block`,v=!1}})}u.querySelector(`#btn-leave`).addEventListener(`click`,()=>{window.confirm(`¿Salir de la sala?`)&&(localStorage.removeItem(`bingo-session`),bn(),a({onlineSongs:[],onlineCurrentSongIndex:0,onlineRole:null,onlineRoomCode:null,onlineCard:null,onlineMarkedSongs:{}}),e(`home`))}),u.scrollTop=t}return x(),d.push(On(e=>{let t=Q().id,n=new Map(o.players.map(e=>[e.id,e.name])),r=new Map(e.players.map(e=>[e.id,e.name]));for(let[e,i]of r)!n.has(e)&&!m.has(e)&&e!==t&&X(`${i} se unió`,`success`),m.add(e);for(let[e,t]of n)r.has(e)||(X(`${t} salió`),m.delete(e));o=e,x()})),d.push(kn(({songs:t,currentSongIndex:i})=>{a({onlineSongs:t,onlineCurrentSongIndex:i,onlineRole:n,onlineRoomCode:r,onlineMarkedSongs:{}}),e(n===`master`?`master-game`:`player-game`)})),d.push(Pn(({playerId:t,playerName:n})=>{Q().id===t?(X(`Ahora sos el host`,`success`),e(`room`,{role:`master`,code:r,room:o})):X(`${n||`Otro jugador`} es el nuevo host`)})),u._cleanup=()=>d.forEach(e=>e()),u}function Ln({onNavigate:e}){let t=[],n={},r=0,o=!1,s=document.createElement(`div`);s.className=`view game-view`;function c(){window.confirm(`¿Salir de la partida? Los jugadores quedarán sin host.`)&&(localStorage.removeItem(`bingo-session`),D(),bn(),a({onlineSongs:[],onlineCurrentSongIndex:0,onlineRole:null,onlineRoomCode:null,onlineCard:null,onlineMarkedSongs:{}}),e(`home`))}function l(){let{onlineSongs:e,onlineCurrentSongIndex:u,onlineRoomCode:d}=i(),f=e||[],p=u||0,m=f[p],h=++r;if(!m){s.innerHTML=`<div class="now-playing"><p>No hay canciones</p></div>`;return}let g=he(m),_=!!g,v=Object.keys(n).length>0?`<div class="master-marks">
           <h3 class="section-label">Marcas de Jugadores</h3>
           ${Object.values(n).map(e=>`
             <div class="mark-item ${e.marked?`mark-add`:`mark-remove`}">

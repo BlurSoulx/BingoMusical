@@ -25,8 +25,7 @@ export function SetupView({ onNavigate }) {
     <div class="tab-panel" data-panel="playlist" hidden>
       <section class="setup-section">
         <h2 class="section-label">Playlist de YouTube</h2>
-        <label class="field-label" for="yt-playlist">URL de la playlist</label>
-        <input type="url" id="yt-playlist" class="nb-input" placeholder="https://youtube.com/playlist?list=..."
+        <input type="url" id="yt-playlist" class="nb-input" aria-label="URL de la playlist" placeholder="https://youtube.com/playlist?list=..."
                inputmode="url" autocomplete="off" spellcheck="false" enterkeyhint="go"
                value="${settings.youtubePlaylist || ''}" />
         <p class="field-help">El bingo usa esas canciones con audio real. Se van descargando mientras jugás.</p>
