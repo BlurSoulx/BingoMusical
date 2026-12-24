@@ -1,8 +1,10 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import { shuffle } from './src/utils/random.js';
+import { ytRouter, checkTools } from './ytService.js';
 
 const app = express();
 const server = createServer(app);
@@ -11,6 +13,9 @@ const PORT = process.env.PORT || 3001;
 
 app.use(cors());
 app.use(express.json());
+
+// Fase 2: playlist de YouTube -> mp3 locales (cola con prefetch y caché).
+app.use('/api/yt', ytRouter);
 
 const rooms = new Map();
 
@@ -52,8 +57,8 @@ function checkBingo(markedCells, rows, cols) {
   const grid = Array.from({ length: rows }, () => Array(cols).fill(false));
   for (const key of Object.keys(markedCells)) {
     const parts = key.split('-');
-    const row = parseInt(parts[1]);
-    const col = parseInt(parts[2]);
+    const row = parseInt(parts[parts.length - 2], 10);
+    const col = parseInt(parts[parts.length - 1], 10);
     if (row >= 0 && row < rows && col >= 0 && col < cols) {
       grid[row][col] = true;
     }
@@ -138,12 +143,12 @@ io.on('connection', (socket) => {
     if (!room) return callback({ error: 'Sala no encontrada' });
     if (room.players.length >= 20) return callback({ error: 'Sala llena' });
 
-    const existingPlayer = room.players.find((p) => p.name === playerName && p.role === 'player');
+    const existingPlayer = room.players.find((p) => p.name === playerName);
     if (existingPlayer) {
       existingPlayer.id = socket.id;
       socket.join(code.toUpperCase());
       socket.roomCode = code.toUpperCase();
-      socket.playerRole = 'player';
+      socket.playerRole = existingPlayer.role;
       callback({ code: code.toUpperCase(), room: sanitizeRoom(room) });
       io.to(code.toUpperCase()).emit('room-update', sanitizeRoom(room));
       if (room.state === 'playing') {
@@ -163,6 +168,21 @@ io.on('connection', (socket) => {
     callback({ code: code.toUpperCase(), room: sanitizeRoom(room) });
     io.to(code.toUpperCase()).emit('room-update', sanitizeRoom(room));
     console.log(`${player.name} joined ${code.toUpperCase()}`);
+  });
+
+  socket.on('update-room-settings', ({ settings }, callback) => {
+    const room = rooms.get(socket.roomCode);
+    if (!room || socket.id !== room.masterId) {
+      if (callback) callback({ error: 'Solo el host puede cambiar la configuración' });
+      return;
+    }
+    if (room.state !== 'waiting') {
+      if (callback) callback({ error: 'La partida ya comenzó' });
+      return;
+    }
+    room.settings = settings || {};
+    io.to(room.code).emit('room-update', sanitizeRoom(room));
+    if (callback) callback({ ok: true });
   });
 
   socket.on('start-game', ({ songs, cardRows, cardCols }, callback) => {
@@ -260,4 +280,8 @@ io.on('connection', (socket) => {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Music Bingo server running on http://0.0.0.0:${PORT}`);
+  checkTools().then((tools) => {
+    console.log(`yt-dlp: ${tools.ytdlp || 'NO ENCONTRADO (winget install yt-dlp.yt-dlp)'}`);
+    console.log(`ffmpeg: ${tools.ffmpeg || 'NO ENCONTRADO (winget install Gyan.FFmpeg)'}`);
+  });
 });
