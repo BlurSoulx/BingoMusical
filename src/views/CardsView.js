@@ -46,8 +46,17 @@ async function loadSongsAndGenerate(el, settings, onNavigate) {
     renderCards(el, cards, onNavigate);
   } catch (err) {
     console.error('Error loading songs:', err);
-    statusEl.textContent = 'Error al cargar. Usando datos locales...';
 
+    // Playlist de YouTube: si falla lo decimos claro en vez de caer en datos locales.
+    if (settings.youtubePlaylist) {
+      const h1 = el.querySelector('.cards-header h1');
+      if (h1) h1.textContent = 'No se pudo leer la playlist';
+      statusEl.textContent = (err && err.message) || 'Revisá la URL de la playlist.';
+      statusEl.classList.add('field-error');
+      return;
+    }
+
+    statusEl.textContent = 'Error al cargar. Usando datos locales...';
     const cards = generateCards([], settings);
     setState({ bingoCards: cards });
     renderCards(el, cards, onNavigate);

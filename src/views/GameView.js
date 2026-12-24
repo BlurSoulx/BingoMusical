@@ -3,6 +3,7 @@ import { SongCarousel } from '../components/SongCarousel.js';
 import { playMark } from '../services/audioEffects.js';
 import { icon } from '../components/icons.js';
 import * as audio from '../services/audioService.js';
+import { songAudioUrl, isYtSong, prepare, ytStatus, whenReady } from '../services/ytClient.js';
 
 let cleanupFns = [];
 
@@ -11,6 +12,10 @@ export function GameView({ onNavigate }) {
   cleanupFns = [];
 
   const { currentCard, bingoCards, currentSongIndex, markedSongs, settings, songs, playOrder } = getState();
+
+  // true cuando el usuario navegó fuera: evita que arranque un play tardío.
+  let disposed = false;
+  cleanupFns.push(() => { disposed = true; });
 
   if (!currentCard && bingoCards.length > 0) {
     setState({ currentCard: bingoCards[0] });
@@ -25,7 +30,8 @@ export function GameView({ onNavigate }) {
   // playOrder = orden mezclado fijado al entrar (null = orden del cartón)
   const allSongs = playOrder && playOrder.length ? playOrder : card.grid.flat();
   const currentSong = allSongs[currentSongIndex % allSongs.length];
-  const hasAudio = !!currentSong.previewUrl;
+  const audioUrl = songAudioUrl(currentSong);
+  const hasAudio = !!audioUrl;
 
   const el = document.createElement('div');
   el.className = 'view game-view';
@@ -43,7 +49,7 @@ export function GameView({ onNavigate }) {
         <button class="ctrl-btn ctrl-btn--play" id="btn-play-pause" aria-label="Reproducir">${icon('play', { size: 26 })}</button>
         <button class="ctrl-btn" id="btn-next" aria-label="Canción siguiente">${icon('arrowRight', { size: 22 })}</button>
       </div>
-      ${!hasAudio ? `<p class="text-muted" style="font-size:var(--text-caption); margin-top:var(--sp-3);">Sin preview de audio (configura Spotify para música real)</p>` : ''}
+      ${hasAudio ? `<p class="text-muted" id="audio-status" style="font-size:var(--text-caption); margin-top:var(--sp-3); min-height:1em;"></p>` : `<p class="text-muted" style="font-size:var(--text-caption); margin-top:var(--sp-3);">Sin audio disponible</p>`}
       <div class="game-progress">
         <span>Canción ${(currentSongIndex % allSongs.length) + 1} / ${allSongs.length}</span>
         ${songs.length > 0 ? `<span> · ${songs.length} canciones en catálogo</span>` : ''}
@@ -101,16 +107,41 @@ export function GameView({ onNavigate }) {
     cleanupFns.push(() => audio.onEnd(null));
     cleanupFns.push(() => audio.onTimeUpdate(null));
 
-    audio.play(currentSong.previewUrl);
-    playPauseBtn.innerHTML = icon('pause', { size: 26 });
+    const statusEl = el.querySelector('#audio-status');
+    const startPlayback = () => {
+      if (disposed) return;
+      audio.play(audioUrl);
+      playPauseBtn.innerHTML = icon('pause', { size: 26 });
+      if (statusEl) statusEl.textContent = '';
+    };
 
-    const nextIdx = currentSongIndex + 1;
-    if (nextIdx < allSongs.length) {
-      const nextUrls = allSongs
-        .slice(nextIdx, nextIdx + 10)
-        .map((s) => s.previewUrl)
-        .filter(Boolean);
-      audio.preload(nextUrls);
+    // Prefetch de lo que viene: YouTube encola descargas, Spotify precarga blobs.
+    const upcoming = allSongs.slice(currentSongIndex + 1, currentSongIndex + 11);
+
+    if (isYtSong(currentSong)) {
+      // La actual primero: si no, y queda fuera del prefetch inicial, nunca se descarga.
+      prepare([currentSong.videoId, ...upcoming.map((x) => x.videoId)].filter(Boolean), 4);
+      ytStatus([currentSong.videoId]).then((st) => {
+        if (disposed) return;
+        if (st.ready.includes(currentSong.videoId)) {
+          startPlayback();
+          return;
+        }
+        if (statusEl) statusEl.textContent = 'Preparando audio…';
+        whenReady(currentSong.videoId, {
+          onTick: (sec) => {
+            if (statusEl && !disposed) statusEl.textContent = `Preparando audio… ${sec}s`;
+          },
+        }).then((ok) => {
+          if (disposed) return;
+          if (ok) startPlayback();
+          else if (statusEl) statusEl.textContent = 'No se pudo descargar el audio de esta canción.';
+        });
+      });
+    } else {
+      startPlayback();
+      const nextUrls = upcoming.map((x) => x.previewUrl).filter(Boolean);
+      if (nextUrls.length) audio.preload(nextUrls);
     }
   }
 
@@ -120,7 +151,7 @@ export function GameView({ onNavigate }) {
       audio.pause();
       playPauseBtn.innerHTML = icon('play', { size: 26 });
     } else {
-      audio.play(currentSong.previewUrl);
+      audio.play(audioUrl);
       playPauseBtn.innerHTML = icon('pause', { size: 26 });
     }
   });

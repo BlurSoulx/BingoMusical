@@ -57,6 +57,16 @@ export function SetupView({ onNavigate }) {
     </section>
 
     <section class="setup-section">
+      <h2 class="section-label">Música de YouTube</h2>
+      <label class="field-label" for="yt-playlist">Playlist (opcional)</label>
+      <input type="url" id="yt-playlist" class="nb-input" placeholder="https://youtube.com/playlist?list=..."
+             inputmode="url" autocomplete="off" spellcheck="false" enterkeyhint="done"
+             value="${settings.youtubePlaylist || ''}" />
+      <p class="field-help">Si la pegás, el bingo usa esas canciones con audio real. Si la dejás vacía, se usan las de siempre.</p>
+      <p class="field-error" id="yt-error" hidden></p>
+    </section>
+
+    <section class="setup-section">
       <h2 class="section-label">Ajustes</h2>
       <div class="switch-list" id="settings-switches"></div>
     </section>
@@ -169,6 +179,22 @@ export function SetupView({ onNavigate }) {
     });
     popContainer.appendChild(chip);
   });
+
+  // Playlist de YouTube
+  const ytInput = el.querySelector('#yt-playlist');
+  const ytError = el.querySelector('#yt-error');
+  const syncPlaylist = () => {
+    const url = ytInput.value.trim();
+    updateSettings({ youtubePlaylist: url });
+    if (url && !/youtube\.com|youtu\.be/.test(url)) {
+      ytError.textContent = 'Esa no parece una URL de YouTube.';
+      ytError.hidden = false;
+    } else {
+      ytError.hidden = true;
+    }
+  };
+  ytInput.addEventListener('input', syncPlaylist);
+  ytInput.addEventListener('change', syncPlaylist);
 
   // Ajustes: sonido y orden aleatorio
   const switchList = el.querySelector('#settings-switches');

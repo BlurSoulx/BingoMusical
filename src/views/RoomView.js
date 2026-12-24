@@ -17,6 +17,7 @@ export function RoomView({ onNavigate, params }) {
 
   const settings = {
     preset: null,
+    youtubePlaylist: '',
     genres: [],
     decades: [],
     popularity: 'mix',
@@ -38,6 +39,7 @@ export function RoomView({ onNavigate, params }) {
 
   function syncSettings() {
     updateRoomSettings({
+      youtubePlaylist: settings.youtubePlaylist,
       genres: settings.genres,
       decades: settings.decades,
       popularity: settings.popularity,
@@ -122,6 +124,16 @@ export function RoomView({ onNavigate, params }) {
               <button class="chip${settings.popularity === l.id ? ' active' : ''}" data-popularity="${l.id}" type="button">${l.name}</button>
             `).join('')}
           </div>
+        </section>
+
+        <section class="setup-section" style="width:100%;max-width:400px;">
+          <h2 class="section-label">Música de YouTube</h2>
+          <label class="field-label" for="yt-playlist">Playlist (opcional)</label>
+          <input type="url" id="yt-playlist" class="nb-input" placeholder="https://youtube.com/playlist?list=..."
+                 inputmode="url" autocomplete="off" spellcheck="false" enterkeyhint="done"
+                 value="${settings.youtubePlaylist || ''}" />
+          <p class="field-help">Si la pegás, la partida usa esas canciones con audio real. Si la dejás vacía, se usan las de siempre.</p>
+          <p class="field-error" id="yt-error" hidden></p>
         </section>
 
         <section class="setup-section" style="width:100%;max-width:400px;">
@@ -215,6 +227,22 @@ export function RoomView({ onNavigate, params }) {
         });
       });
 
+      const ytInput = el.querySelector('#yt-playlist');
+      const ytError = el.querySelector('#yt-error');
+      if (ytInput) {
+        ytInput.addEventListener('input', () => {
+          const url = ytInput.value.trim();
+          settings.youtubePlaylist = url;
+          if (url && !/youtube\.com|youtu\.be/.test(url)) {
+            ytError.textContent = 'Esa no parece una URL de YouTube.';
+            ytError.hidden = false;
+          } else {
+            ytError.hidden = true;
+          }
+        });
+        ytInput.addEventListener('change', () => syncSettings());
+      }
+
       el.querySelectorAll('#card-size [data-rows]').forEach((btn) => {
         btn.addEventListener('click', () => {
           settings.cardRows = parseInt(btn.dataset.rows, 10);
@@ -234,6 +262,7 @@ export function RoomView({ onNavigate, params }) {
         msg.textContent = 'Buscando canciones...';
         try {
           const songs = await buildCatalog({
+            youtubePlaylist: settings.youtubePlaylist,
             genres: settings.genres,
             decades: settings.decades,
             popularity: settings.popularity,

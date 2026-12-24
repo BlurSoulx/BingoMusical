@@ -1,14 +1,8 @@
 import { mockSongs } from '../data/mockSongs.js';
+import { apiUrl } from './api.js';
+import { fetchYtPlaylist, prepare } from './ytClient.js';
 
 let available = null;
-
-const BACKEND_URL = (import.meta.env.VITE_SOCKET_URL || '').replace(/\/+$/, '');
-
-function apiUrl(path) {
-  if (BACKEND_URL) return `${BACKEND_URL}${path}`;
-  const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
-  return `${base}${path}`;
-}
 
 export async function checkMusicService() {
   if (available !== null) return available;
@@ -30,6 +24,26 @@ export async function searchTracks(query, limit = 30) {
 }
 
 export async function buildCatalog(settings) {
+  // Playlist de YouTube: manda sobre Spotify/mock y usa el backend yt-dlp.
+  if (settings && settings.youtubePlaylist) {
+    const videos = await fetchYtPlaylist(settings.youtubePlaylist);
+    const songs = videos.map((v) => ({
+      id: `yt-${v.id}`,
+      videoId: v.id,
+      title: v.title,
+      artist: v.artist || 'Desconocido',
+      year: 0,
+      genre: settings.genres && settings.genres.length ? settings.genres[0] : 'YouTube',
+      country: '',
+      popularity: 80,
+      duration: v.duration || 0,
+    }));
+    // Prefetch acotado: las primeras 20 (8 con prioridad) para arrancar rápido.
+    // El resto se encola desde GameView a medida que avanza la partida.
+    prepare(songs.slice(0, 20).map((x) => x.videoId), 8);
+    return songs;
+  }
+
   const hasService = await checkMusicService();
   if (!hasService) {
     return filterMockSongs(settings);

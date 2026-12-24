@@ -13,6 +13,8 @@ const state = {
     popularity: 'mix',
     sound: true,
     shuffle: true,
+    // URL de playlist de YouTube (vacía = catálogo normal)
+    youtubePlaylist: '',
   },
   songs: [],
   bingoCards: [],
