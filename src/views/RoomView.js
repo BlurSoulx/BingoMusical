@@ -1,4 +1,5 @@
 import { getSocket, onRoomUpdate, startGame, updateRoomSettings, onGameStarted, onNewMaster, disconnect } from '../services/socketService.js';
+import { confirmDialog } from '../components/Confirm.js';
 import { setState } from '../state/appState.js';
 import { buildCatalog } from '../services/spotifyService.js';
 import { genres, decades, presets, popularityLevels } from '../data/mockSongs.js';
@@ -88,10 +89,10 @@ export function RoomView({ onNavigate, params }) {
         <h2 class="section-label">Jugadores (${room.players.length})</h2>
         <div id="player-list" style="display:flex;flex-direction:column;gap:var(--sp-2);">
           ${room.players.map((p) => `
-            <div style="display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);background:var(--color-surface-raised);border:var(--border-thin);box-shadow:var(--shadow-sm);">
+            <div style="display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);background:var(--color-surface-raised);border:var(--border-thin);box-shadow:var(--shadow-sm);border-radius:var(--radius-md);">
               <span style="width:8px;height:8px;border-radius:50%;background:${p.role === 'master' ? 'var(--color-secondary)' : 'var(--color-success)'};flex-shrink:0;"></span>
               <span style="flex:1;font-weight:600;font-family:var(--font-heading);">${p.name}</span>
-              ${p.role === 'master' ? '<span style="font-size:var(--text-caption);font-family:var(--font-mono);font-weight:700;color:#000;background:var(--color-secondary);padding:1px 6px;border:var(--border-thin);">HOST</span>' : ''}
+              ${p.role === 'master' ? '<span style="font-size:var(--text-caption);font-family:var(--font-mono);font-weight:700;color:#000;background:var(--color-secondary);padding:1px 6px;border:var(--border-thin);border-radius:var(--radius-full);">HOST</span>' : ''}
             </div>
           `).join('')}
         </div>
@@ -305,8 +306,14 @@ export function RoomView({ onNavigate, params }) {
       });
     }
 
-    el.querySelector('#btn-leave').addEventListener('click', () => {
-      if (!window.confirm('¿Salir de la sala?')) return;
+    el.querySelector('#btn-leave').addEventListener('click', async () => {
+      const ok = await confirmDialog({
+        title: 'Salir de la sala',
+        message: '¿Salir de la sala?',
+        confirmText: 'Salir',
+        danger: true,
+      });
+      if (!ok) return;
       localStorage.removeItem('bingo-session');
       disconnect();
       setState({

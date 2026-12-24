@@ -1,4 +1,5 @@
 import { getState, setState } from '../state/appState.js';
+import { confirmDialog } from '../components/Confirm.js';
 import { onSongChanged, onYourCard, onBingoWon, markCell as sendMark, getSocket, disconnect } from '../services/socketService.js';
 import { SongCarousel } from '../components/SongCarousel.js';
 import { playMark, playVictory } from '../services/audioEffects.js';
@@ -12,8 +13,14 @@ export function PlayerGameView({ onNavigate }) {
   const el = document.createElement('div');
   el.className = 'view game-view player-game';
 
-  function exitGame() {
-    if (!window.confirm('¿Salir de la partida? Vas a perder tu cartón.')) return;
+  async function exitGame() {
+    const ok = await confirmDialog({
+      title: 'Salir de la partida',
+      message: '¿Salir de la partida? Vas a perder tu cartón.',
+      confirmText: 'Salir',
+      danger: true,
+    });
+    if (!ok) return;
     localStorage.removeItem('bingo-session');
     disconnect();
     setState({

@@ -1,4 +1,5 @@
 import { getState, setState } from '../state/appState.js';
+import { confirmDialog } from '../components/Confirm.js';
 import { nextSong, prevSong, onCellMarked, onBingoWon, disconnect } from '../services/socketService.js';
 import * as audio from '../services/audioService.js';
 import { playVictory } from '../services/audioEffects.js';
@@ -16,8 +17,14 @@ export function MasterGameView({ onNavigate }) {
   const el = document.createElement('div');
   el.className = 'view game-view';
 
-  function exitGame() {
-    if (!window.confirm('¿Salir de la partida? Los jugadores quedarán sin host.')) return;
+  async function exitGame() {
+    const ok = await confirmDialog({
+      title: 'Salir de la partida',
+      message: '¿Salir de la partida? Los jugadores quedarán sin host.',
+      confirmText: 'Salir',
+      danger: true,
+    });
+    if (!ok) return;
     localStorage.removeItem('bingo-session');
     audio.stop();
     disconnect();
