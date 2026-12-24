@@ -676,7 +676,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: calc(100dvh - var(--marquee-h) * 2);
+  min-height: calc(100dvh - var(--marquee-h) * 2 - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   text-align: center;
   padding: var(--sp-6);
   animation: winner-in 0.5s ease;
@@ -1043,7 +1043,7 @@
 @media (max-width: 480px) {
   .home-view {
     padding: var(--sp-3);
-    min-height: calc(100dvh - var(--marquee-h) * 2);
+    min-height: calc(100dvh - var(--marquee-h) * 2 - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
 
   .home-logo {
@@ -1064,8 +1064,10 @@
     display: none;
   }
 
+  /* viewport real de 360px (Moto One Fusion): 340 no limitaba nada */
   .home-actions {
-    max-width: 100%;
+    max-width: 310px;
+    margin-inline: auto;
   }
 
   .setup-view {
@@ -1211,7 +1213,7 @@
 
   .winner-screen {
     padding: var(--sp-4);
-    min-height: calc(100dvh - var(--marquee-h) * 2);
+    min-height: calc(100dvh - var(--marquee-h) * 2 - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
 }
 

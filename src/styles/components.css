@@ -166,10 +166,38 @@
   min-height: 52px;
 }
 
+/* Botones de acción: que no lleguen a los bordes del shell */
+#btn-start,
+#btn-create-playlist,
+#btn-again {
+  width: 100%;
+  max-width: 310px;
+  margin-inline: auto;
+  display: flex;
+}
+
 .btn-sm {
   padding: var(--sp-2) var(--sp-4);
   font-size: var(--text-small);
   min-height: 36px;
+}
+
+/* Flecha de vuelta: mismo container que la del juego en ejecucion
+   (.player-back) y al ras del borde del shell */
+.setup-header #btn-back {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  margin-left: calc(var(--sp-1) - var(--sp-4));
+}
+
+.setup-header #btn-back:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-primary);
+}
+
+.setup-header #btn-back:active {
+  transform: scale(0.92);
 }
 
 .btn-icon {
@@ -705,6 +733,11 @@
 
 /* ── Jugar Online: campos con etiqueta y tarjetas de camino ── */
 .online-field {
+  /* mismo ancho que las path-cards: todo armonico en el shell.
+     width:100% porque en flex queda fit-content y el input se achicaba solo. */
+  width: 100%;
+  max-width: 310px;
+  margin-inline: auto;
   margin-bottom: var(--sp-5);
 }
 
@@ -746,6 +779,9 @@
 }
 
 .path-card {
+  /* mismo ancho que el input del nombre (viewport del celular: 360px) */
+  max-width: 310px;
+  margin-inline: auto;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -803,7 +839,7 @@
 .path-card .btn-accent {
   background: var(--color-accent);
   color: #06281a;
-  box-shadow: 0 6px 22px rgba(76, 224, 179, 0.28);
+  box-shadow: 0 6px 24px rgba(76, 224, 179, 0.42), 0 0 40px rgba(76, 224, 179, 0.22);
 }
 
 .path-card .btn-accent:hover {

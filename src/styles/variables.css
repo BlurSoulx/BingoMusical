@@ -45,8 +45,8 @@
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
   --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.50);
 
-  --glow-primary: 0 4px 20px rgba(124, 92, 255, 0.35);
-  --glow-secondary: 0 4px 20px rgba(255, 90, 117, 0.30);
+  --glow-primary: 0 4px 26px rgba(124, 92, 255, 0.55), 0 0 44px rgba(124, 92, 255, 0.30);
+  --glow-secondary: 0 4px 26px rgba(255, 90, 117, 0.45), 0 0 44px rgba(255, 90, 117, 0.25);
 
   --sp-1: 4px;
   --sp-2: 8px;

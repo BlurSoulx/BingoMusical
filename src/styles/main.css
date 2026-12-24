@@ -141,10 +141,14 @@ img {
 }
 
 @supports (padding: env(safe-area-inset-top)) {
+  /* height fijo de por media: con solo padding el bar no subia y la barra de
+     gestos del telefono lo tapaba. Ahora el alto total incluye el inset. */
   .marquee-bar--top {
+    height: calc(var(--marquee-h) + env(safe-area-inset-top));
     padding-top: env(safe-area-inset-top);
   }
   .marquee-bar--bottom {
+    height: calc(var(--marquee-h) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
   }
 }

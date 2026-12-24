@@ -32,7 +32,7 @@ export function SetupView({ onNavigate }) {
         <p class="field-error" id="yt-error" hidden></p>
       </section>
       <div class="setup-footer">
-        <button class="btn btn-primary btn-lg" id="btn-create-playlist" style="width:100%;">CREAR BINGO</button>
+        <button class="btn btn-primary btn-lg" id="btn-create-playlist">CREAR BINGO</button>
       </div>
     </div>
 

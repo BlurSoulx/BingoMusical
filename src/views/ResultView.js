@@ -42,7 +42,7 @@ export function ResultView({ onNavigate }) {
     </div>
 
     <div class="result-actions">
-      <button class="btn btn-primary btn-lg" id="btn-again" style="width:100%;">JUGAR OTRA VEZ</button>
+      <button class="btn btn-primary btn-lg" id="btn-again">JUGAR OTRA VEZ</button>
       <button class="btn btn-ghost" id="btn-home">Volver al inicio</button>
     </div>
   `;

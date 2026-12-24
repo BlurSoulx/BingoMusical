@@ -158,7 +158,7 @@ export function RoomView({ onNavigate, params }) {
         </div>
 
         <section class="setup-section" style="width:100%;max-width:400px;margin-top:var(--sp-4);">
-          <button class="btn btn-primary btn-lg" id="btn-start" style="width:100%;">INICIAR PARTIDA</button>
+          <button class="btn btn-primary btn-lg" id="btn-start">INICIAR PARTIDA</button>
           <p style="text-align:center;font-family:var(--font-mono);font-size:var(--text-caption);margin-top:var(--sp-2);">Mínimo necesario: ${needed} canciones para un cartón de ${settings.cardCols}×${settings.cardRows}</p>
           <p id="loading-msg" style="text-align:center;color:var(--color-muted);font-size:var(--text-small);margin-top:var(--sp-2);display:none;">Cargando canciones...</p>
           <p id="start-error" class="nb-error" style="display:none;"></p>
