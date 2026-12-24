@@ -1,33 +1,83 @@
-import { getSocket, onRoomUpdate, startGame, onGameStarted, onNewMaster } from '../services/socketService.js';
+import { getSocket, onRoomUpdate, startGame, updateRoomSettings, onGameStarted, onNewMaster, disconnect } from '../services/socketService.js';
 import { setState } from '../state/appState.js';
 import { buildCatalog } from '../services/spotifyService.js';
 import { genres, decades, presets, popularityLevels } from '../data/mockSongs.js';
+import { Dropdown } from '../components/Dropdown.js';
+import { showToast } from '../components/Toast.js';
 
 export function RoomView({ onNavigate, params }) {
   const { role, code, room: initialRoom } = params;
   let room = initialRoom;
+
+  const cardSizes = [
+    { id: 'small', name: 'Chico · 3×3', rows: 3, cols: 3 },
+    { id: 'classic', name: 'Clásico · 3×5', rows: 5, cols: 3 },
+    { id: 'big', name: 'Grande · 5×5', rows: 5, cols: 5 },
+  ];
 
   const settings = {
     preset: null,
     genres: [],
     decades: [],
     popularity: 'mix',
+    cardRows: 5,
+    cardCols: 3,
   };
+  const savedSettings = (initialRoom && initialRoom.settings) || {};
+  Object.keys(savedSettings).forEach((k) => {
+    if (savedSettings[k] !== undefined) settings[k] = savedSettings[k];
+  });
 
   const el = document.createElement('div');
   el.className = 'view setup-view';
   el.style.alignItems = 'center';
 
   const cleanups = [];
+  const knownIds = new Set((initialRoom.players || []).map((p) => p.id));
+  let starting = false;
+
+  function syncSettings() {
+    updateRoomSettings({
+      genres: settings.genres,
+      decades: settings.decades,
+      popularity: settings.popularity,
+      cardRows: settings.cardRows,
+      cardCols: settings.cardCols,
+    }).catch(() => {});
+  }
+
+  function settingsSummary() {
+    const s = room.settings || {};
+    const parts = [];
+    if (s.cardCols && s.cardRows) parts.push(`Cartón ${s.cardCols}×${s.cardRows}`);
+    if (s.genres && s.genres.length > 0) parts.push(s.genres.join(' · '));
+    if (s.decades && s.decades.length > 0) parts.push(s.decades.join(' · '));
+    if (s.popularity) {
+      const level = popularityLevels.find((l) => l.id === s.popularity);
+      parts.push(level ? level.name : s.popularity);
+    }
+    return parts;
+  }
 
   function render() {
+    const scrollTop = el.scrollTop;
     const isMaster = role === 'master';
+    const needed = settings.cardRows * settings.cardCols;
+    const summary = settingsSummary();
     el.innerHTML = `
       <div class="setup-header" style="text-align:center;width:100%;">
         <h1>SALA</h1>
         <div style="font-family:var(--font-display);font-size:clamp(2rem,6vw,4rem);font-weight:900;letter-spacing:0.15em;color:var(--color-accent);margin:var(--sp-4) 0;">${code}</div>
         <p class="text-secondary">Compartí este código con los jugadores</p>
       </div>
+
+      ${isMaster ? `
+      <div class="steps" style="width:100%;max-width:400px;">
+        <div class="step active"><span class="step-num">1</span> Configura</div>
+        <div class="step${room.players.length > 1 ? ' active' : ''}"><span class="step-num">2</span> Invita</div>
+        <div class="step"><span class="step-num">3</span> Juega</div>
+      </div>
+      ` : ''}
 
       <section class="setup-section" style="width:100%;max-width:400px;">
         <h2 class="section-label">Jugadores (${room.players.length})</h2>
@@ -57,20 +107,12 @@ export function RoomView({ onNavigate, params }) {
 
         <section class="setup-section" style="width:100%;max-width:400px;">
           <h2 class="section-label">Géneros</h2>
-          <div class="chip-group" id="genres">
-            ${genres.map((g) => `
-              <button class="chip${settings.genres.includes(g) ? ' active' : ''}" data-genre="${g}" type="button">${g}</button>
-            `).join('')}
-          </div>
+          <div id="genres"></div>
         </section>
 
         <section class="setup-section" style="width:100%;max-width:400px;">
           <h2 class="section-label">Décadas</h2>
-          <div class="chip-group" id="decades">
-            ${decades.map((d) => `
-              <button class="chip${settings.decades.includes(d) ? ' active' : ''}" data-decade="${d}" type="button">${d}</button>
-            `).join('')}
-          </div>
+          <div id="decades"></div>
         </section>
 
         <section class="setup-section" style="width:100%;max-width:400px;">
@@ -82,16 +124,43 @@ export function RoomView({ onNavigate, params }) {
           </div>
         </section>
 
+        <section class="setup-section" style="width:100%;max-width:400px;">
+          <h2 class="section-label">Tamaño del Cartón</h2>
+          <div class="chip-group" id="card-size">
+            ${cardSizes.map((s) => `
+              <button class="chip${settings.cardRows === s.rows && settings.cardCols === s.cols ? ' active' : ''}" data-rows="${s.rows}" data-cols="${s.cols}" type="button">${s.name}</button>
+            `).join('')}
+          </div>
+        </section>
+
         <section class="setup-section" style="width:100%;max-width:400px;margin-top:var(--sp-4);">
           <button class="btn btn-primary btn-lg" id="btn-start" style="width:100%;">INICIAR PARTIDA</button>
+          <p style="text-align:center;font-family:var(--font-mono);font-size:var(--text-caption);margin-top:var(--sp-2);">Mínimo necesario: ${needed} canciones para un cartón de ${settings.cardCols}×${settings.cardRows}</p>
           <p id="loading-msg" style="text-align:center;color:var(--color-muted);font-size:var(--text-small);margin-top:var(--sp-2);display:none;">Cargando canciones...</p>
+          <p id="start-error" class="nb-error" style="display:none;"></p>
         </section>
       ` : `
+        ${summary.length > 0 ? `
+        <section class="setup-section" style="width:100%;max-width:400px;">
+          <h2 class="section-label">La Partida Será</h2>
+          <div class="preview-tags" style="justify-content:flex-start;">
+            ${summary.map((s) => `<span class="preview-tag">${s}</span>`).join('')}
+          </div>
+        </section>
+        ` : `
+        <section class="setup-section" style="width:100%;max-width:400px;text-align:center;">
+          <p class="text-muted">El host está configurando la partida…</p>
+        </section>
+        `}
         <section class="setup-section" style="text-align:center;margin-top:var(--sp-6);">
           <p class="text-muted">Esperando que el host inicie la partida...</p>
           <div style="margin-top:var(--sp-4);width:40px;height:40px;border:3px solid var(--color-border);border-top-color:var(--color-primary);border-radius:50%;animation:spin 1s linear infinite;margin:var(--sp-4) auto 0;"></div>
         </section>
       `}
+
+      <section class="setup-section" style="width:100%;max-width:400px;text-align:center;">
+        <button class="btn btn-ghost btn-sm" id="btn-leave">Salir de la sala</button>
+      </section>
     `;
 
     if (isMaster) {
@@ -107,41 +176,60 @@ export function RoomView({ onNavigate, params }) {
             settings.genres = [...preset.genres];
             settings.decades = [...preset.decades];
           }
+          syncSettings();
           render();
         });
       });
 
-      el.querySelectorAll('[data-genre]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const g = btn.dataset.genre;
-          const idx = settings.genres.indexOf(g);
-          if (idx >= 0) settings.genres.splice(idx, 1);
-          else settings.genres.push(g);
+      const genresDrop = Dropdown({
+        options: genres.map((g) => ({ value: g, label: g })),
+        selected: [...settings.genres],
+        multi: true,
+        placeholder: 'Todos los géneros',
+        onChange: (vals) => {
+          settings.genres = vals;
           settings.preset = null;
-          render();
-        });
+          syncSettings();
+        },
       });
+      el.querySelector('#genres').appendChild(genresDrop.el);
 
-      el.querySelectorAll('[data-decade]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const d = btn.dataset.decade;
-          const idx = settings.decades.indexOf(d);
-          if (idx >= 0) settings.decades.splice(idx, 1);
-          else settings.decades.push(d);
+      const decadesDrop = Dropdown({
+        options: decades.map((d) => ({ value: d, label: d })),
+        selected: [...settings.decades],
+        multi: true,
+        placeholder: 'Todas las décadas',
+        onChange: (vals) => {
+          settings.decades = vals;
           settings.preset = null;
-          render();
-        });
+          syncSettings();
+        },
       });
+      el.querySelector('#decades').appendChild(decadesDrop.el);
 
       el.querySelectorAll('[data-popularity]').forEach((btn) => {
         btn.addEventListener('click', () => {
           settings.popularity = btn.dataset.popularity;
+          syncSettings();
+          render();
+        });
+      });
+
+      el.querySelectorAll('#card-size [data-rows]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          settings.cardRows = parseInt(btn.dataset.rows, 10);
+          settings.cardCols = parseInt(btn.dataset.cols, 10);
+          syncSettings();
           render();
         });
       });
 
       el.querySelector('#btn-start').addEventListener('click', async () => {
+        if (starting) return;
+        starting = true;
         const msg = el.querySelector('#loading-msg');
+        const errEl = el.querySelector('#start-error');
+        errEl.style.display = 'none';
         msg.style.display = 'block';
         msg.textContent = 'Buscando canciones...';
         try {
@@ -150,18 +238,58 @@ export function RoomView({ onNavigate, params }) {
             decades: settings.decades,
             popularity: settings.popularity,
           });
-          msg.textContent = 'Iniciando partida...';
-          await startGame(songs);
+          if (!songs || songs.length < needed) {
+            msg.style.display = 'none';
+            errEl.textContent = `Solo hay ${songs ? songs.length : 0} canciones para un cartón de ${needed}. Ampliá géneros o décadas, o achicá el cartón.`;
+            errEl.style.display = 'block';
+            starting = false;
+            return;
+          }
+          msg.textContent = `¡Listo! ${songs.length} canciones. Iniciando partida...`;
+          await startGame(songs, settings.cardRows, settings.cardCols);
         } catch (err) {
-          msg.textContent = 'Error: ' + err.message;
+          msg.style.display = 'none';
+          errEl.textContent = 'Error: ' + err.message;
+          errEl.style.display = 'block';
+          starting = false;
         }
       });
     }
+
+    el.querySelector('#btn-leave').addEventListener('click', () => {
+      if (!window.confirm('¿Salir de la sala?')) return;
+      localStorage.removeItem('bingo-session');
+      disconnect();
+      setState({
+        onlineSongs: [],
+        onlineCurrentSongIndex: 0,
+        onlineRole: null,
+        onlineRoomCode: null,
+        onlineCard: null,
+        onlineMarkedSongs: {},
+      });
+      onNavigate('home');
+    });
+
+    el.scrollTop = scrollTop;
   }
 
   render();
 
   cleanups.push(onRoomUpdate((updatedRoom) => {
+    const myId = getSocket().id;
+    const prev = new Map(room.players.map((p) => [p.id, p.name]));
+    const next = new Map(updatedRoom.players.map((p) => [p.id, p.name]));
+    for (const [id, name] of next) {
+      if (!prev.has(id) && !knownIds.has(id) && id !== myId) showToast(`${name} se unió`, 'success');
+      knownIds.add(id);
+    }
+    for (const [id, name] of prev) {
+      if (!next.has(id)) {
+        showToast(`${name} salió`);
+        knownIds.delete(id);
+      }
+    }
     room = updatedRoom;
     render();
   }));
@@ -177,9 +305,12 @@ export function RoomView({ onNavigate, params }) {
     onNavigate(role === 'master' ? 'master-game' : 'player-game');
   }));
 
-  cleanups.push(onNewMaster(({ playerId }) => {
+  cleanups.push(onNewMaster(({ playerId, playerName }) => {
     if (getSocket().id === playerId) {
-      window.location.reload();
+      showToast('Ahora sos el host', 'success');
+      onNavigate('room', { role: 'master', code, room });
+    } else {
+      showToast(`${playerName || 'Otro jugador'} es el nuevo host`);
     }
   }));
 

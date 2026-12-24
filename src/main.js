@@ -6,6 +6,7 @@ import { SetupView } from './views/SetupView.js';
 import { PreviewView } from './views/PreviewView.js';
 import { CardsView } from './views/CardsView.js';
 import { GameView } from './views/GameView.js';
+import { ResultView } from './views/ResultView.js';
 import { OnlineSetupView } from './views/OnlineSetupView.js';
 import { RoomView } from './views/RoomView.js';
 import { MasterGameView } from './views/MasterGameView.js';
@@ -50,6 +51,9 @@ function render() {
     case 'game':
       view = GameView(p);
       break;
+    case 'result':
+      view = ResultView(p);
+      break;
     case 'online':
       view = OnlineSetupView(p);
       break;
@@ -59,6 +63,7 @@ function render() {
       break;
     case 'master-game':
       view = MasterGameView(p);
+      if (view._cleanup) currentCleanup = view._cleanup;
       break;
     case 'player-game':
       view = PlayerGameView(p);
@@ -80,41 +85,53 @@ function render() {
 }
 
 async function restoreSession() {
+  let saved = null;
   try {
-    const saved = JSON.parse(localStorage.getItem('bingo-session'));
-    if (!saved || !saved.code || !saved.role) return false;
+    saved = JSON.parse(localStorage.getItem('bingo-session'));
+  } catch {
+    saved = null;
+  }
+  if (!saved || !saved.code || !saved.role) return false;
 
-    const s = getSocket();
-
-    s.once('game-started', ({ songs, currentSongIndex }) => {
-      setState({
-        onlineSongs: songs,
-        onlineCurrentSongIndex: currentSongIndex,
-        onlineRole: saved.role,
-        onlineRoomCode: saved.code,
-        onlineMarkedSongs: {},
-      });
-      navigate(saved.role === 'master' ? 'master-game' : 'player-game');
+  const s = getSocket();
+  const onRestoreGameStarted = ({ songs, currentSongIndex }) => {
+    setState({
+      onlineSongs: songs,
+      onlineCurrentSongIndex: currentSongIndex,
+      onlineRole: saved.role,
+      onlineRoomCode: saved.code,
+      onlineMarkedSongs: {},
     });
+    navigate(saved.role === 'master' ? 'master-game' : 'player-game');
+  };
+  s.once('game-started', onRestoreGameStarted);
 
+  try {
     const res = await joinRoom(saved.code, saved.playerName);
     if (res.error) {
+      s.off('game-started', onRestoreGameStarted);
       localStorage.removeItem('bingo-session');
       return false;
     }
-
+    if (res.room && res.room.state === 'playing') {
+      return true;
+    }
+    s.off('game-started', onRestoreGameStarted);
+    navigate('room', { role: saved.role, code: res.code, room: res.room });
     return true;
   } catch (err) {
     console.warn('Could not restore session:', err);
-    localStorage.removeItem('bingo-session');
+    s.off('game-started', onRestoreGameStarted);
     return false;
   }
 }
 
 async function init() {
-  const restored = await restoreSession();
-  if (!restored) {
-    render();
+  render();
+  try {
+    await restoreSession();
+  } catch (err) {
+    console.warn('Could not restore session:', err);
   }
 }
 

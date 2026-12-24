@@ -1,6 +1,7 @@
 import { getState, setState } from '../state/appState.js';
-import { BingoCard } from '../components/BingoCard.js';
-import { Modal } from '../components/Modal.js';
+import { SongCarousel } from '../components/SongCarousel.js';
+import { playMark } from '../services/audioEffects.js';
+import { icon } from '../components/icons.js';
 import * as audio from '../services/audioService.js';
 
 let cleanupFns = [];
@@ -9,7 +10,7 @@ export function GameView({ onNavigate }) {
   cleanupFns.forEach((fn) => fn());
   cleanupFns = [];
 
-  const { currentCard, bingoCards, currentSongIndex, markedSongs, settings, songs } = getState();
+  const { currentCard, bingoCards, currentSongIndex, markedSongs, settings, songs, playOrder } = getState();
 
   if (!currentCard && bingoCards.length > 0) {
     setState({ currentCard: bingoCards[0] });
@@ -21,7 +22,8 @@ export function GameView({ onNavigate }) {
     return document.createElement('div');
   }
 
-  const allSongs = card.grid.flat();
+  // playOrder = orden mezclado fijado al entrar (null = orden del cartón)
+  const allSongs = playOrder && playOrder.length ? playOrder : card.grid.flat();
   const currentSong = allSongs[currentSongIndex % allSongs.length];
   const hasAudio = !!currentSong.previewUrl;
 
@@ -37,18 +39,17 @@ export function GameView({ onNavigate }) {
         <div class="audio-progress-bar" id="audio-progress-bar"></div>
       </div>
       <div class="game-controls">
-        <button class="btn btn-secondary" id="btn-prev">← Anterior</button>
-        <button class="btn btn-accent" id="btn-play-pause">▶ PLAY</button>
-        <button class="btn btn-secondary" id="btn-next">Siguiente →</button>
+        <button class="ctrl-btn" id="btn-prev" aria-label="Canción anterior">${icon('arrowLeft', { size: 22 })}</button>
+        <button class="ctrl-btn ctrl-btn--play" id="btn-play-pause" aria-label="Reproducir">${icon('play', { size: 26 })}</button>
+        <button class="ctrl-btn" id="btn-next" aria-label="Canción siguiente">${icon('arrowRight', { size: 22 })}</button>
       </div>
       ${!hasAudio ? `<p class="text-muted" style="font-size:var(--text-caption); margin-top:var(--sp-3);">Sin preview de audio (configura Spotify para música real)</p>` : ''}
       <div class="game-progress">
-        <span>Canción ${currentSongIndex + 1} / ${allSongs.length}</span>
+        <span>Canción ${(currentSongIndex % allSongs.length) + 1} / ${allSongs.length}</span>
         ${songs.length > 0 ? `<span> · ${songs.length} canciones en catálogo</span>` : ''}
       </div>
       <div style="margin-top:var(--sp-4); display:flex; gap:var(--sp-3); justify-content:center; flex-wrap:wrap;">
         <button class="btn btn-ghost btn-sm" id="btn-all-cards">Ver Todos los Cartones</button>
-        <button class="btn btn-ghost btn-sm" id="btn-playlist">Crear Playlist</button>
         <button class="btn btn-ghost btn-sm" id="btn-back-home">Inicio</button>
       </div>
     </div>
@@ -60,23 +61,26 @@ export function GameView({ onNavigate }) {
   `;
 
   const cardContainer = el.querySelector('#game-card');
-  const cardEl = BingoCard(card, {
-    markedSongs,
-    onCellClick: (cardId, r, c) => {
-      const key = `${cardId}-${r}-${c}`;
-      const newMarked = { ...markedSongs };
-      if (newMarked[key]) {
-        delete newMarked[key];
-      } else {
-        newMarked[key] = true;
-      }
-      setState({ markedSongs: newMarked });
-      const cells = cardEl.querySelectorAll('.bingo-cell');
-      const idx = r * card.cols + c;
-      cells[idx].classList.toggle('marked');
-    },
-  });
-  cardContainer.appendChild(cardEl);
+  cardContainer.appendChild(
+    SongCarousel({
+      songs: allSongs,
+      marked: markedSongs,
+      initialIndex: getState().carouselIndex || 0,
+      onIndexChange: (i) => setState({ carouselIndex: i }),
+      onMarkToggle: (song, isMarked) => {
+        const newMarked = { ...(getState().markedSongs || {}) };
+        if (isMarked) newMarked[song.id] = true;
+        else delete newMarked[song.id];
+        setState({ markedSongs: newMarked });
+        if (isMarked) playMark();
+        // Bingo: tachó todas → pantalla de victoria
+        if (isMarked && Object.keys(newMarked).length >= allSongs.length) {
+          audio.stop();
+          setTimeout(() => onNavigate('result'), 500);
+        }
+      },
+    })
+  );
 
   const playPauseBtn = el.querySelector('#btn-play-pause');
   const progressBar = el.querySelector('#audio-progress-bar');
@@ -98,7 +102,7 @@ export function GameView({ onNavigate }) {
     cleanupFns.push(() => audio.onTimeUpdate(null));
 
     audio.play(currentSong.previewUrl);
-    playPauseBtn.textContent = '⏸ PAUSE';
+    playPauseBtn.innerHTML = icon('pause', { size: 26 });
 
     const nextIdx = currentSongIndex + 1;
     if (nextIdx < allSongs.length) {
@@ -114,10 +118,10 @@ export function GameView({ onNavigate }) {
     if (!hasAudio) return;
     if (audio.isPlaying()) {
       audio.pause();
-      playPauseBtn.textContent = '▶ PLAY';
+      playPauseBtn.innerHTML = icon('play', { size: 26 });
     } else {
       audio.play(currentSong.previewUrl);
-      playPauseBtn.textContent = '⏸ PAUSE';
+      playPauseBtn.innerHTML = icon('pause', { size: 26 });
     }
   });
 
@@ -143,60 +147,12 @@ export function GameView({ onNavigate }) {
     onNavigate('home');
   });
 
-  el.querySelector('#btn-playlist').addEventListener('click', () => {
-    const totalSongs = bingoCards.reduce((acc, c) => acc + c.rows * c.cols, 0);
-    const modal = Modal({
-      id: 'playlist-modal',
-      title: 'Crear Playlist',
-      content: createPlaylistContent(totalSongs, bingoCards.length, settings),
-    });
-    document.body.appendChild(modal.el);
-  });
-
   return el;
 }
 
 function goToNextSong(allSongs, currentIndex, onNavigate) {
-  if (currentIndex < allSongs.length - 1) {
-    setState({ currentSongIndex: currentIndex + 1 });
-    onNavigate('game');
-  }
-}
-
-function createPlaylistContent(totalSongs, cardCount, settings) {
-  const div = document.createElement('div');
-  div.className = 'playlist-modal';
-  div.innerHTML = `
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-value">${totalSongs}</div>
-        <div class="stat-label">Canciones</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value">${cardCount}</div>
-        <div class="stat-label">Cartones</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value">${settings.cardCols}×${settings.cardRows}</div>
-        <div class="stat-label">Tamaño</div>
-      </div>
-    </div>
-    <p class="text-secondary" style="margin-bottom:var(--sp-4); text-align:center;">
-      Tu bingo contiene ${totalSongs} canciones. ¿Dónde quieres crearla?
-    </p>
-    <div class="platform-list">
-      <button class="platform-btn">
-        <span class="platform-icon">🟢</span>
-        <span>Spotify</span>
-      </button>
-      <button class="platform-btn">
-        <span class="platform-icon">🔴</span>
-        <span>YouTube</span>
-      </button>
-    </div>
-    <p class="text-muted" style="margin-top:var(--sp-4); text-align:center; font-size:var(--text-caption);">
-      Próximamente disponible
-    </p>
-  `;
-  return div;
+  // Loop infinito: el bingo no termina hasta que alguien tache todo
+  const next = currentIndex < allSongs.length - 1 ? currentIndex + 1 : 0;
+  setState({ currentSongIndex: next });
+  onNavigate('game');
 }

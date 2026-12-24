@@ -2,6 +2,8 @@ import { getState, setState } from '../state/appState.js';
 import { nextSong, prevSong, onCellMarked, onBingoWon, getSocket, disconnect } from '../services/socketService.js';
 import * as audio from '../services/audioService.js';
 import { playVictory } from '../services/audioEffects.js';
+import { showToast } from '../components/Toast.js';
+import { icon } from '../components/icons.js';
 
 export function MasterGameView({ onNavigate }) {
   const { onlineSongs, onlineCurrentSongIndex, onlineRoomCode } = getState();
@@ -15,6 +17,7 @@ export function MasterGameView({ onNavigate }) {
   el.className = 'view game-view';
 
   function exitGame() {
+    if (!window.confirm('¿Salir de la partida? Los jugadores quedarán sin host.')) return;
     localStorage.removeItem('bingo-session');
     audio.stop();
     disconnect();
@@ -62,9 +65,9 @@ export function MasterGameView({ onNavigate }) {
           <div class="audio-progress-bar" id="audio-progress-bar"></div>
         </div>
         <div class="game-controls">
-          <button class="btn btn-secondary" id="btn-prev">← Anterior</button>
-          <button class="btn btn-accent" id="btn-play-pause">▶ PLAY</button>
-          <button class="btn btn-secondary" id="btn-next">Siguiente →</button>
+          <button class="ctrl-btn" id="btn-prev" aria-label="Canción anterior">${icon('arrowLeft', { size: 22 })}</button>
+          <button class="ctrl-btn ctrl-btn--play" id="btn-play-pause" aria-label="Reproducir">${icon('play', { size: 26 })}</button>
+          <button class="ctrl-btn" id="btn-next" aria-label="Canción siguiente">${icon('arrowRight', { size: 22 })}</button>
         </div>
         ${!hasAudio ? '<p class="text-muted" style="font-size:var(--text-caption);margin-top:var(--sp-3);">Sin preview de audio</p>' : ''}
         <div class="game-progress">
@@ -88,7 +91,7 @@ export function MasterGameView({ onNavigate }) {
       cleanups.push(() => audio.onTimeUpdate(null));
 
       audio.play(currentSong.previewUrl);
-      playPauseBtn.textContent = '⏸ PAUSE';
+      playPauseBtn.innerHTML = icon('pause', { size: 26 });
 
       const onEnded = () => {
         nextSong().then((res) => {
@@ -105,10 +108,10 @@ export function MasterGameView({ onNavigate }) {
       if (!hasAudio) return;
       if (audio.isPlaying()) {
         audio.pause();
-        playPauseBtn.textContent = '▶ PLAY';
+        playPauseBtn.innerHTML = icon('play', { size: 26 });
       } else {
         audio.play(currentSong.previewUrl);
-        playPauseBtn.textContent = '⏸ PAUSE';
+        playPauseBtn.innerHTML = icon('pause', { size: 26 });
       }
     });
 
@@ -116,6 +119,7 @@ export function MasterGameView({ onNavigate }) {
       audio.stop();
       const res = await prevSong();
       setState({ onlineCurrentSongIndex: res.currentSongIndex });
+      showToast(`Canción ${res.currentSongIndex + 1} de ${songs.length}`);
       render();
     });
 
@@ -123,6 +127,7 @@ export function MasterGameView({ onNavigate }) {
       audio.stop();
       const res = await nextSong();
       setState({ onlineCurrentSongIndex: res.currentSongIndex });
+      showToast(`Canción ${res.currentSongIndex + 1} de ${songs.length}`);
       render();
     });
 
@@ -133,19 +138,23 @@ export function MasterGameView({ onNavigate }) {
 
   cleanups.push(onCellMarked((data) => {
     playerMarks[`${data.playerId}-${data.row}-${data.col}`] = data;
-    const marksSection = el.querySelector('.master-marks');
-    if (marksSection) {
-      const items = Object.values(playerMarks).slice(-5);
-      marksSection.innerHTML = `
-        <h3 class="section-label">Marcas de Jugadores</h3>
-        ${items.map((m) => `
-          <div class="mark-item ${m.marked ? 'mark-add' : 'mark-remove'}">
-            <span>${m.playerName}</span>
-            <span class="text-muted">${m.marked ? 'marcó' : 'desmarcó'} (${m.row + 1},${m.col + 1})</span>
-          </div>
-        `).join('')}
-      `;
+    let marksSection = el.querySelector('.master-marks');
+    if (!marksSection) {
+      // Primera marca: crear la sección si no existía
+      marksSection = document.createElement('div');
+      marksSection.className = 'master-marks';
+      el.appendChild(marksSection);
     }
+    const items = Object.values(playerMarks).slice(-6);
+    marksSection.innerHTML = `
+      <h3 class="section-label">Marcas de Jugadores</h3>
+      ${items.map((m) => `
+        <div class="mark-item ${m.marked ? 'mark-add' : 'mark-remove'}">
+          <span>${m.playerName}</span>
+          <span class="text-muted">${m.marked ? 'marcó' : 'desmarcó'} (${m.row + 1},${m.col + 1})</span>
+        </div>
+      `).join('')}
+    `;
   }));
 
   cleanups.push(onBingoWon((winner) => {

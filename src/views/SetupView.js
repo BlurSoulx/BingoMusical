@@ -1,5 +1,9 @@
 import { genres, decades, regions, presets, popularityLevels } from '../data/mockSongs.js';
+import { Dropdown } from '../components/Dropdown.js';
+import { Switch } from '../components/Switch.js';
+import { icon } from '../components/icons.js';
 import { getState, updateSettings } from '../state/appState.js';
+import * as audio from '../services/audioService.js';
 
 export function SetupView({ onNavigate }) {
   const { settings } = getState();
@@ -8,7 +12,7 @@ export function SetupView({ onNavigate }) {
 
   el.innerHTML = `
     <div class="setup-header">
-      <button class="btn btn-ghost btn-sm" id="btn-back">← Volver</button>
+      <button class="btn btn-ghost btn-sm btn-icon" id="btn-back" aria-label="Volver">${icon('arrowLeft', { size: 18 })}</button>
       <h1>Configurar Bingo</h1>
       <p class="text-secondary">Personaliza tu partida de Music Bingo</p>
     </div>
@@ -20,17 +24,17 @@ export function SetupView({ onNavigate }) {
 
     <section class="setup-section">
       <h2 class="section-label">Géneros</h2>
-      <div class="chip-group" id="genres"></div>
+      <div id="genres"></div>
     </section>
 
     <section class="setup-section">
       <h2 class="section-label">Décadas</h2>
-      <div class="chip-group" id="decades"></div>
+      <div id="decades"></div>
     </section>
 
     <section class="setup-section">
       <h2 class="section-label">Región</h2>
-      <div class="chip-group" id="regions"></div>
+      <div id="regions"></div>
     </section>
 
     <section class="setup-section">
@@ -50,6 +54,11 @@ export function SetupView({ onNavigate }) {
     <section class="setup-section">
       <h2 class="section-label">Popularidad</h2>
       <div class="chip-group" id="popularity"></div>
+    </section>
+
+    <section class="setup-section">
+      <h2 class="section-label">Ajustes</h2>
+      <div class="switch-list" id="settings-switches"></div>
     </section>
 
     <div class="setup-footer">
@@ -74,83 +83,62 @@ export function SetupView({ onNavigate }) {
         genres: [...preset.genres],
         decades: [...preset.decades],
       });
-      renderGenres();
-      renderDecades();
+      genresDrop.setValues([...preset.genres]);
+      decadesDrop.setValues([...preset.decades]);
       presetsContainer.querySelectorAll('.preset-card').forEach((c) => c.classList.remove('active'));
       card.classList.add('active');
     });
     presetsContainer.appendChild(card);
   });
 
-  // Genres
-  function renderGenres() {
-    const container = el.querySelector('#genres');
-    container.innerHTML = '';
-    genres.forEach((genre) => {
-      const chip = document.createElement('button');
-      chip.className = `chip${settings.genres.includes(genre) ? ' active' : ''}`;
-      chip.type = 'button';
-      chip.textContent = genre;
-      chip.addEventListener('click', () => {
-        const idx = settings.genres.indexOf(genre);
-        if (idx >= 0) {
-          settings.genres.splice(idx, 1);
-        } else {
-          settings.genres.push(genre);
-        }
-        chip.classList.toggle('active');
-      });
-      container.appendChild(chip);
-    });
-  }
-  renderGenres();
-
-  // Decades
-  function renderDecades() {
-    const container = el.querySelector('#decades');
-    container.innerHTML = '';
-    decades.forEach((decade) => {
-      const chip = document.createElement('button');
-      chip.className = `chip${settings.decades.includes(decade) ? ' active' : ''}`;
-      chip.type = 'button';
-      chip.textContent = decade;
-      chip.addEventListener('click', () => {
-        const idx = settings.decades.indexOf(decade);
-        if (idx >= 0) {
-          settings.decades.splice(idx, 1);
-        } else {
-          settings.decades.push(decade);
-        }
-        chip.classList.toggle('active');
-      });
-      container.appendChild(chip);
-    });
-  }
-  renderDecades();
-
-  // Regions
-  const regionsContainer = el.querySelector('#regions');
-  regions.forEach((region) => {
-    const chip = document.createElement('button');
-    chip.className = `chip${settings.region === region ? ' active' : ''}`;
-    chip.type = 'button';
-    chip.textContent = region;
-    chip.addEventListener('click', () => {
-      updateSettings({ region: settings.region === region ? null : region });
-      regionsContainer.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
-      if (settings.region === region) {
-        chip.classList.add('active');
-      }
-    });
-    regionsContainer.appendChild(chip);
+  // Genres / Decades (dropdowns multi-selección)
+  const genresDrop = Dropdown({
+    options: genres.map((g) => ({ value: g, label: g })),
+    selected: [...settings.genres],
+    multi: true,
+    placeholder: 'Todos los géneros',
+    onChange: (vals) => { settings.genres = vals; },
   });
+  el.querySelector('#genres').appendChild(genresDrop.el);
+
+  const decadesDrop = Dropdown({
+    options: decades.map((d) => ({ value: d, label: d })),
+    selected: [...settings.decades],
+    multi: true,
+    placeholder: 'Todas las décadas',
+    onChange: (vals) => { settings.decades = vals; },
+  });
+  el.querySelector('#decades').appendChild(decadesDrop.el);
+
+  // Region (dropdown single-select)
+  const regionDrop = Dropdown({
+    options: regions.map((r) => ({ value: r, label: r })),
+    selected: settings.region ? [settings.region] : [],
+    multi: false,
+    placeholder: 'Todas las regiones',
+    onChange: (vals) => { updateSettings({ region: vals[0] || null }); },
+  });
+  el.querySelector('#regions').appendChild(regionDrop.el);
 
   // Sizes
   const sizesContainer = el.querySelector('#sizes');
-  const sizeBtn = document.createElement('div');
-  sizeBtn.className = 'size-option active';
-  sizeBtn.textContent = '5×3';
-  sizesContainer.appendChild(sizeBtn);
+  const sizeOptions = [
+    { label: '3×3', rows: 3, cols: 3 },
+    { label: '5×3', rows: 5, cols: 3 },
+    { label: '5×5', rows: 5, cols: 5 },
+  ];
+  sizeOptions.forEach((opt) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `size-option${settings.cardRows === opt.rows && settings.cardCols === opt.cols ? ' active' : ''}`;
+    btn.textContent = opt.label;
+    btn.addEventListener('click', () => {
+      updateSettings({ cardRows: opt.rows, cardCols: opt.cols });
+      sizesContainer.querySelectorAll('.size-option').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+    sizesContainer.appendChild(btn);
+  });
 
   // Quantity
   const qtyValue = el.querySelector('#qty-value');
@@ -181,6 +169,26 @@ export function SetupView({ onNavigate }) {
     });
     popContainer.appendChild(chip);
   });
+
+  // Ajustes: sonido y orden aleatorio
+  const switchList = el.querySelector('#settings-switches');
+
+  switchList.appendChild(Switch({
+    label: 'Sonido',
+    description: 'Reproduce el audio de cada canción',
+    checked: settings.sound,
+    onChange: (on) => {
+      updateSettings({ sound: on });
+      audio.setVolume(on ? 1 : 0);
+    },
+  }).el);
+
+  switchList.appendChild(Switch({
+    label: 'Orden aleatorio',
+    description: 'Mezcla el orden en que se van reproduciendo',
+    checked: settings.shuffle,
+    onChange: (on) => updateSettings({ shuffle: on }),
+  }).el);
 
   // Navigation
   el.querySelector('#btn-back').addEventListener('click', () => onNavigate('home'));

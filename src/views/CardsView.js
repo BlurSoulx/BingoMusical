@@ -1,5 +1,6 @@
 import { getState, setState } from '../state/appState.js';
 import { generateCards } from '../utils/bingoGenerator.js';
+import { shuffle } from '../utils/random.js';
 import { BingoCard } from '../components/BingoCard.js';
 import { buildCatalog } from '../services/spotifyService.js';
 
@@ -54,6 +55,13 @@ async function loadSongsAndGenerate(el, settings, onNavigate) {
 }
 
 function renderCards(el, cards, onNavigate) {
+  const { settings } = getState();
+
+  // Orden de reproducción: se fija UNA vez al entrar, para que no cambie
+  // entre renders (si no, el índice apuntaría a otra canción).
+  const orderFor = (card) =>
+    settings.shuffle && card && card.grid ? shuffle(card.grid.flat()) : null;
+
   el.innerHTML = `
     <div class="cards-header">
       <button class="btn btn-ghost btn-sm" id="btn-back">← Volver</button>
@@ -73,7 +81,7 @@ function renderCards(el, cards, onNavigate) {
     wrapper.className = 'bingo-card-wrapper';
     wrapper.appendChild(BingoCard(card));
     wrapper.addEventListener('click', () => {
-      setState({ currentCard: card });
+      setState({ currentCard: card, currentSongIndex: 0, markedSongs: {}, playOrder: orderFor(card) });
       onNavigate('game');
     });
     grid.appendChild(wrapper);
@@ -81,12 +89,12 @@ function renderCards(el, cards, onNavigate) {
 
   el.querySelector('#btn-back').addEventListener('click', () => onNavigate('preview'));
   el.querySelector('#btn-new').addEventListener('click', () => {
-    setState({ bingoCards: [], currentCard: null, songs: [] });
+    setState({ bingoCards: [], currentCard: null, songs: [], playOrder: null });
     onNavigate('setup');
   });
   el.querySelector('#btn-play').addEventListener('click', () => {
     if (cards.length > 0) {
-      setState({ currentCard: cards[0], currentSongIndex: 0, markedSongs: {} });
+      setState({ currentCard: cards[0], currentSongIndex: 0, markedSongs: {}, playOrder: orderFor(cards[0]) });
       onNavigate('game');
     }
   });

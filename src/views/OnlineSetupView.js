@@ -1,99 +1,185 @@
-import { createRoom, joinRoom, getSocket } from '../services/socketService.js';
+import { createRoom, joinRoom, getSocket, disconnect } from '../services/socketService.js';
+import { icon } from '../components/icons.js';
 
 export function OnlineSetupView({ onNavigate }) {
   const el = document.createElement('div');
-  el.className = 'view setup-view';
+  el.className = 'view setup-view online-view';
 
   el.innerHTML = `
     <div class="setup-header">
-      <button class="btn btn-ghost btn-sm" id="btn-back">← Volver</button>
-      <h1>Jugar Online</h1>
-      <p class="text-secondary">Creá una sala o unite con un código</p>
+      <button class="btn btn-ghost btn-sm btn-icon" id="btn-back" aria-label="Volver">${icon('arrowLeft', { size: 18 })}</button>
+      <div class="online-title-row">
+        <h1>Jugar Online</h1>
+        <span class="live-badge" id="conn-status" data-state="offline">Offline</span>
+      </div>
+      <p class="text-secondary">Creá una sala o unite con la de tus amigos</p>
     </div>
 
-    <div class="conn-status" id="conn-status">Conectando al servidor...</div>
+    <button class="btn btn-secondary btn-sm" id="btn-retry" style="display:none;width:100%;margin-bottom:var(--sp-4);">REINTENTAR CONEXIÓN</button>
 
-    <section class="setup-section">
-      <h2 class="section-label">Tu Nombre</h2>
-      <input type="text" id="player-name" class="nb-input" placeholder="Escribí tu nombre..." maxlength="20" />
+    <section class="online-field">
+      <label class="field-label" for="player-name">Tu nombre</label>
+      <input type="text" id="player-name" class="nb-input" placeholder="Ej: Facu" maxlength="20"
+             autocomplete="nickname" enterkeyhint="next" />
+      <p class="field-help">Así te van a ver el resto en la sala.</p>
+      <p class="field-error" id="name-error" hidden></p>
     </section>
 
-    <section class="setup-section">
-      <button class="btn btn-primary btn-lg" id="btn-create" style="width:100%;">CREAR SALA</button>
-    </section>
+    <div class="online-paths">
+      <section class="path-card">
+        <div class="path-head">
+          <span class="path-icon path-icon--host" aria-hidden="true">${icon('people', { size: 20 })}</span>
+          <div class="path-text">
+            <h2 class="path-title">Crear sala</h2>
+            <p class="path-desc">Abrís la sala y le pasás el código a tus amigos.</p>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-create">CREAR SALA</button>
+        <p class="field-error" id="create-error" hidden></p>
+      </section>
 
-    <section class="setup-section" style="text-align:center;">
-      <div style="color:var(--color-muted);margin-bottom:var(--sp-3);font-family:var(--font-mono);">— o —</div>
-    </section>
+      <section class="path-card">
+        <div class="path-head">
+          <span class="path-icon path-icon--join" aria-hidden="true">${icon('arrowEnter', { size: 20 })}</span>
+          <div class="path-text">
+            <h2 class="path-title">Unirse con código</h2>
+            <p class="path-desc">Poné el código de 4 letras que te mandó el anfitrión.</p>
+          </div>
+        </div>
+        <label class="field-label" for="room-code">Código de la sala</label>
+        <input type="text" id="room-code" class="nb-input nb-input-code" placeholder="9RYJ"
+               maxlength="4" inputmode="text" autocapitalize="characters" spellcheck="false"
+               autocomplete="off" enterkeyhint="go" />
+        <button class="btn btn-accent" id="btn-join">ENTRAR</button>
+        <p class="field-error" id="join-error" hidden></p>
+      </section>
+    </div>
 
-    <section class="setup-section">
-      <h2 class="section-label">Unirse con Código</h2>
-      <input type="text" id="room-code" class="nb-input nb-input-code" placeholder="CÓDIGO" maxlength="4" />
-      <button class="btn btn-accent" id="btn-join" style="width:100%;margin-top:var(--sp-3);">ENTRAR</button>
-      <div id="error-msg" class="nb-error" style="display:none;"></div>
-    </section>
-
-    <section class="setup-section" style="margin-top:var(--sp-8);">
-      <h2 class="section-label">O Jugar Solo</h2>
-      <button class="btn btn-secondary" id="btn-local" style="width:100%;">Jugar Local (sin conexión)</button>
-    </section>
+    <div class="online-solo">
+      <button class="btn btn-ghost btn-sm" id="btn-local">Jugar sin conexión</button>
+    </div>
   `;
 
   const connStatus = el.querySelector('#conn-status');
-  const socket = getSocket();
-  if (socket.connected) {
-    connStatus.textContent = 'Conectado al servidor';
-    connStatus.className = 'conn-status connected';
-  } else {
-    socket.once('connect', () => {
-      connStatus.textContent = 'Conectado al servidor';
-      connStatus.className = 'conn-status connected';
-    });
-    socket.once('connect_error', (err) => {
-      connStatus.textContent = 'Error de conexion: ' + err.message;
-      connStatus.className = 'conn-status error';
+  const retryBtn = el.querySelector('#btn-retry');
+  const nameInput = el.querySelector('#player-name');
+  const codeInput = el.querySelector('#room-code');
+
+  const errOf = (id) => el.querySelector('#' + id);
+  function showError(id, msg) {
+    const node = errOf(id);
+    node.textContent = msg;
+    node.hidden = false;
+  }
+  function clearErrors() {
+    ['name-error', 'create-error', 'join-error'].forEach((id) => {
+      const n = errOf(id);
+      n.hidden = true;
+      n.textContent = '';
     });
   }
 
-  const showError = (msg) => {
-    const errEl = el.querySelector('#error-msg');
-    errEl.textContent = msg;
-    errEl.style.display = 'block';
-  };
-
-  el.querySelector('#btn-back').addEventListener('click', () => onNavigate('home'));
-
-  el.querySelector('#btn-create').addEventListener('click', async () => {
-    const name = el.querySelector('#player-name').value.trim() || 'Master';
-    try {
-      const res = await createRoom(name, {});
-      if (res.error) return showError(res.error);
-      localStorage.setItem('bingo-session', JSON.stringify({ code: res.code, playerName: name, role: 'master' }));
-      onNavigate('room', { role: 'master', code: res.code, room: res.room });
-    } catch (err) {
-      showError('No se pudo conectar al servidor. Asegurate de que el server este corriendo.');
+  // ── Nombre: solo letras/números/espacios, sin começar vacío ──
+  function readName() {
+    const name = nameInput.value.trim();
+    if (!name) {
+      showError('name-error', 'Poné tu nombre para que los demás te reconozcan.');
+      nameInput.focus();
+      return null;
     }
+    errOf('name-error').hidden = true;
+    return name;
+  }
+
+  nameInput.addEventListener('input', () => {
+    if (nameInput.value.trim()) errOf('name-error').hidden = true;
   });
 
-  el.querySelector('#btn-join').addEventListener('click', async () => {
-    const name = el.querySelector('#player-name').value.trim() || 'Jugador';
-    const code = el.querySelector('#room-code').value.trim().toUpperCase();
-    if (!code || code.length < 4) return showError('Ingresa un codigo de 4 letras');
-    try {
-      const res = await joinRoom(code, name);
-      if (res.error) return showError(res.error);
-      localStorage.setItem('bingo-session', JSON.stringify({ code: res.code, playerName: name, role: 'player' }));
-      onNavigate('room', { role: 'player', code: res.code, room: res.room });
-    } catch (err) {
-      showError('No se pudo conectar al servidor.');
-    }
+  // ── Código: mayúsculas siempre, limpiar al escribir ──
+  codeInput.addEventListener('input', () => {
+    const clean = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    if (clean !== codeInput.value) codeInput.value = clean;
+    if (clean.length === 4) errOf('join-error').hidden = true;
   });
 
-  el.querySelector('#room-code').addEventListener('keydown', (e) => {
+  codeInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') el.querySelector('#btn-join').click();
   });
+  nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') el.querySelector('#btn-create').focus();
+  });
 
+  // ── Estado de conexión ──
+  function setConn(state) {
+    connStatus.dataset.state = state;
+    connStatus.textContent = state === 'live' ? 'Live' : 'Offline';
+  }
+
+  function watchConnection() {
+    const socket = getSocket();
+    if (socket.connected) {
+      setConn('live');
+      retryBtn.style.display = 'none';
+      return;
+    }
+    setConn('offline');
+    retryBtn.style.display = 'none';
+    socket.once('connect', () => {
+      setConn('live');
+      retryBtn.style.display = 'none';
+    });
+    socket.once('connect_error', () => {
+      setConn('offline');
+      retryBtn.style.display = 'block';
+    });
+  }
+
+  watchConnection();
+
+  retryBtn.addEventListener('click', () => {
+    disconnect();
+    watchConnection();
+  });
+
+  // ── Navegación ──
+  el.querySelector('#btn-back').addEventListener('click', () => onNavigate('home'));
   el.querySelector('#btn-local').addEventListener('click', () => onNavigate('setup'));
+
+  // ── Crear sala ──
+  el.querySelector('#btn-create').addEventListener('click', async () => {
+    clearErrors();
+    const name = readName();
+    if (!name) return;
+    try {
+      const res = await createRoom(name, {});
+      if (res.error) return showError('create-error', res.error);
+      localStorage.setItem('bingo-session', JSON.stringify({ code: res.code, playerName: name, role: 'master' }));
+      onNavigate('room', { role: 'master', code: res.code, room: res.room });
+    } catch {
+      showError('create-error', 'No se pudo conectar al servidor. Asegurate de que el server esté corriendo.');
+    }
+  });
+
+  // ── Unirse ──
+  el.querySelector('#btn-join').addEventListener('click', async () => {
+    clearErrors();
+    const name = readName();
+    if (!name) return;
+    const code = codeInput.value.trim().toUpperCase();
+    if (code.length < 4) {
+      showError('join-error', 'El código tiene 4 letras. Ej: 9RYJ');
+      codeInput.focus();
+      return;
+    }
+    try {
+      const res = await joinRoom(code, name);
+      if (res.error) return showError('join-error', res.error);
+      localStorage.setItem('bingo-session', JSON.stringify({ code: res.code, playerName: name, role: 'player' }));
+      onNavigate('room', { role: 'player', code: res.code, room: res.room });
+    } catch {
+      showError('join-error', 'No se pudo conectar al servidor.');
+    }
+  });
 
   return el;
 }

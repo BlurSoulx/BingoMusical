@@ -1,4 +1,5 @@
 import { getState } from '../state/appState.js';
+import { shuffle } from '../utils/random.js';
 import { mockSongs } from '../data/mockSongs.js';
 import { BingoCard } from '../components/BingoCard.js';
 
@@ -58,7 +59,7 @@ export function PreviewView({ onNavigate }) {
 
 function generatePreviewGrid(pool, rows, cols) {
   const grid = [];
-  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  const shuffled = shuffle(pool);
   for (let r = 0; r < rows; r++) {
     const row = [];
     for (let c = 0; c < cols; c++) {

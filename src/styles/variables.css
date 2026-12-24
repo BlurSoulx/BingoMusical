@@ -1,20 +1,20 @@
 :root {
-  --color-bg: #FFFDF5;
-  --color-surface: #FFFFFF;
-  --color-surface-raised: #FFF3B0;
-  --color-surface-hover: #FFE66D;
-  --color-primary: #FF6B6B;
-  --color-primary-hover: #FF5252;
-  --color-secondary: #FFD23F;
-  --color-secondary-hover: #FFC107;
-  --color-accent: #74B9FF;
-  --color-accent-hover: #5AA8FF;
-  --color-text: #000000;
-  --color-text-secondary: #333333;
-  --color-muted: #666666;
-  --color-border: #000000;
-  --color-success: #88D498;
-  --color-danger: #FF6B6B;
+  --color-bg: #0B0B10;
+  --color-surface: #15151E;
+  --color-surface-raised: #1E1E2A;
+  --color-surface-hover: #2A2A3A;
+  --color-primary: #7C5CFF;
+  --color-primary-hover: #8F76FF;
+  --color-secondary: #FF5A75;
+  --color-secondary-hover: #FF7A93;
+  --color-accent: #4CE0B3;
+  --color-accent-hover: #3FCBA0;
+  --color-text: #F2F2F7;
+  --color-text-secondary: #B9B9C9;
+  --color-muted: #77778A;
+  --color-border: rgba(255, 255, 255, 0.10);
+  --color-success: #2ED573;
+  --color-danger: #FF4D6D;
 
   --font-display: 'Syne', sans-serif;
   --font-heading: 'Space Grotesk', sans-serif;
@@ -29,21 +29,24 @@
   --text-small: 0.875rem;
   --text-caption: 0.75rem;
 
-  --border: 3px solid #000;
-  --border-thin: 2px solid #000;
-  --border-thick: 4px solid #000;
+  --border: 1px solid var(--color-border);
+  --border-thin: 1px solid var(--color-border);
+  --border-thick: 2px solid var(--color-border);
 
-  --radius: 0;
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-full: 0;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
 
-  --shadow-sm: 3px 3px 0 0 #000;
-  --shadow: 5px 5px 0 0 #000;
-  --shadow-lg: 8px 8px 0 0 #000;
-  --shadow-xl: 12px 12px 0 0 #000;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.50);
+
+  --glow-primary: 0 4px 20px rgba(124, 92, 255, 0.35);
+  --glow-secondary: 0 4px 20px rgba(255, 90, 117, 0.30);
 
   --sp-1: 4px;
   --sp-2: 8px;
@@ -56,9 +59,9 @@
   --sp-12: 48px;
   --sp-16: 64px;
 
-  --transition-fast: 0.1s ease;
-  --transition-base: 0.15s ease;
-  --transition-slow: 0.2s ease;
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.2s ease;
+  --transition-slow: 0.3s ease;
 
-  --marquee-h: 28px;
+  --marquee-h: 26px;
 }

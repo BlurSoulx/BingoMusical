@@ -115,7 +115,7 @@ export const regions = [
 
 export const presets = [
   { id: 'party', name: 'Fiesta', icon: '🎉', genres: ['Pop', 'Latin', 'Reggaeton'], decades: ['2000s', '2010s', '2020s'] },
-  { id: 'argentina', name: 'Argentina', icon: '🇦🇷', genres: ['Rock', 'Cumbia', 'Latin'], decades: ['80s', '90s', '2000s'] },
+  { id: 'argentina', name: 'Argentina', icon: '🎸', genres: ['Rock', 'Cumbia', 'Latin'], decades: ['80s', '90s', '2000s'] },
   { id: 'classics', name: 'Clásicos', icon: '🎵', genres: ['Rock', 'Pop', 'Disco'], decades: ['70s', '80s', '90s'] },
   { id: 'random', name: 'Random', icon: '🎲', genres: [], decades: [] },
   { id: 'custom', name: 'Personalizado', icon: '⚙️', genres: [], decades: [] },

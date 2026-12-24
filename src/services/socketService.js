@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import { showToast } from '../components/Toast.js';
 
 let socket = null;
 
@@ -13,15 +14,36 @@ function getSocketUrl() {
 export function getSocket() {
   if (!socket) {
     socket = io(getSocketUrl(), { transports: ['websocket', 'polling'] });
+    socket.on('reconnect', async () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('bingo-session'));
+        if (!saved || !saved.code) return;
+        const res = await joinRoom(saved.code, saved.playerName);
+        if (res.error) {
+          localStorage.removeItem('bingo-session');
+          showToast('La sala ya no existe, creá una nueva');
+        }
+      } catch (err) {
+        console.warn('Could not rejoin room after reconnect:', err);
+      }
+    });
   }
   return socket;
 }
 
-export function ensureConnected() {
-  return new Promise((resolve) => {
+export function ensureConnected(timeoutMs = 12000) {
+  return new Promise((resolve, reject) => {
     const s = getSocket();
     if (s.connected) return resolve(s);
-    s.once('connect', () => resolve(s));
+    const timer = setTimeout(() => {
+      s.off('connect', onConnect);
+      reject(new Error('Timeout conectando al servidor'));
+    }, timeoutMs);
+    function onConnect() {
+      clearTimeout(timer);
+      resolve(s);
+    }
+    s.once('connect', onConnect);
     s.connect();
   });
 }
@@ -51,6 +73,13 @@ export async function startGame(songs, cardRows = 5, cardCols = 3) {
   await ensureConnected();
   return new Promise((resolve) => {
     getSocket().emit('start-game', { songs, cardRows, cardCols }, resolve);
+  });
+}
+
+export async function updateRoomSettings(settings) {
+  await ensureConnected();
+  return new Promise((resolve) => {
+    getSocket().emit('update-room-settings', { settings }, resolve);
   });
 }
 

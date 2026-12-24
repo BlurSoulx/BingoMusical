@@ -11,11 +11,17 @@ const state = {
     cardCols: 3,
     cardCount: 4,
     popularity: 'mix',
+    sound: true,
+    shuffle: true,
   },
   songs: [],
   bingoCards: [],
   currentCard: null,
+  // Orden de reproducción local (null = orden del cartón). Se fija al entrar
+  // a la partida para que no cambie entre renders.
+  playOrder: null,
   currentSongIndex: 0,
+  carouselIndex: 0,
   markedSongs: {},
   playedSongs: new Set(),
   isLoading: false,

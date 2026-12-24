@@ -1,7 +1,9 @@
 import { getState, setState } from '../state/appState.js';
 import { onSongChanged, onYourCard, onBingoWon, markCell as sendMark, getSocket, disconnect } from '../services/socketService.js';
-import { BingoCard } from '../components/BingoCard.js';
+import { SongCarousel } from '../components/SongCarousel.js';
 import { playMark, playVictory } from '../services/audioEffects.js';
+import { showToast } from '../components/Toast.js';
+import { icon } from '../components/icons.js';
 
 export function PlayerGameView({ onNavigate }) {
   const cleanups = [];
@@ -11,6 +13,7 @@ export function PlayerGameView({ onNavigate }) {
   el.className = 'view game-view player-game';
 
   function exitGame() {
+    if (!window.confirm('¿Salir de la partida? Vas a perder tu cartón.')) return;
     localStorage.removeItem('bingo-session');
     disconnect();
     setState({
@@ -35,43 +38,39 @@ export function PlayerGameView({ onNavigate }) {
 
     el.innerHTML = `
       <div class="player-rotate-container">
-        <div class="player-info-card">
-          <div class="player-meta">
-            <span class="player-instruction">♪ ESCUCHÁ Y TACHÁ</span>
-            <span class="player-room-code">${onlineRoomCode}</span>
-            <span class="player-song-count">${idx + 1}/${songs.length}</span>
-          </div>
+        <div class="player-topbar">
+          <button class="player-back" id="btn-exit" aria-label="Salir de la partida">${icon('arrowLeft', { size: 22 })}</button>
+          <span class="player-room-code">${onlineRoomCode}</span>
+          <span class="player-song-count">${idx + 1}/${songs.length}</span>
         </div>
         <div class="player-card-wrapper">
           <div id="player-card">${card ? '' : '<p class="text-muted">Esperando cartón...</p>'}</div>
         </div>
-        <button class="btn btn-ghost btn-sm player-exit-btn" id="btn-exit">Salir</button>
       </div>
     `;
 
     if (card) {
       const cardContainer = el.querySelector('#player-card');
       cardContainer.innerHTML = '';
-      const cardData = { id: 'player-card', number: 1, rows: card.rows, cols: card.cols, grid: card.grid };
-      const cardEl = BingoCard(cardData, {
-        markedSongs: marked,
-        onCellClick: (cardId, r, c) => {
-          sendMark(r, c);
-          playMark();
-          const key = `${r}-${c}`;
-          const newMarked = { ...marked };
-          if (newMarked[key]) {
-            delete newMarked[key];
-          } else {
-            newMarked[key] = true;
-          }
-          setState({ onlineMarkedSongs: newMarked });
-          const cells = cardEl.querySelectorAll('.bingo-cell');
-          const cellIdx = r * card.cols + c;
-          cells[cellIdx].classList.toggle('marked');
-        },
-      });
-      cardContainer.appendChild(cardEl);
+      const flatSongs = card.grid.flat();
+      cardContainer.appendChild(
+        SongCarousel({
+          songs: flatSongs,
+          marked,
+          initialIndex: getState().carouselIndex || 0,
+          onIndexChange: (i) => setState({ carouselIndex: i }),
+          onMarkToggle: (song, isMarked, i) => {
+            const row = Math.floor(i / card.cols);
+            const col = i % card.cols;
+            sendMark(row, col);
+            playMark();
+            const newMarked = { ...(getState().onlineMarkedSongs || {}) };
+            if (isMarked) newMarked[song.id] = true;
+            else delete newMarked[song.id];
+            setState({ onlineMarkedSongs: newMarked });
+          },
+        })
+      );
     }
 
     el.querySelector('#btn-exit')?.addEventListener('click', exitGame);
@@ -96,6 +95,8 @@ export function PlayerGameView({ onNavigate }) {
 
   cleanups.push(onSongChanged(({ currentSongIndex }) => {
     setState({ onlineCurrentSongIndex: currentSongIndex });
+    const { onlineSongs } = getState();
+    showToast(`Canción ${currentSongIndex + 1} de ${(onlineSongs || []).length}`);
     render();
   }));
 

@@ -20,11 +20,11 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-body);
   color: var(--color-text);
-  background-color: var(--color-bg);
+  background-color: #07070B;
   background-image:
-    linear-gradient(rgba(0,0,0,0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,0,0,0.12) 1px, transparent 1px);
-  background-size: 32px 32px;
+    radial-gradient(600px 400px at 20% 0%, rgba(124, 92, 255, 0.14), transparent 60%),
+    radial-gradient(600px 500px at 90% 100%, rgba(255, 90, 117, 0.10), transparent 60%);
+  background-attachment: fixed;
   height: 100%;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
@@ -32,16 +32,32 @@ body {
   overscroll-behavior: none;
 }
 
+/* Shell móvil fijo: en desktop la app se ve como columna de teléfono (~430px)
+   para desarrollar directo con estilo mobile en pnpm dev */
 #app {
   height: 100%;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
+  background-color: var(--color-bg);
+  position: relative;
+}
+
+@media (min-width: 481px) {
+  #app {
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+    box-shadow: 0 0 80px rgba(124, 92, 255, 0.12);
+  }
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display);
-  font-weight: 800;
-  line-height: 1.1;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 h1 { font-size: var(--text-h1); }
@@ -86,6 +102,25 @@ img {
   display: block;
 }
 
+/* Scrollbar sutil y oscura */
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-full);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -93,16 +128,6 @@ img {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .btn:hover,
-  .chip:hover,
-  .preset-card:hover,
-  .bingo-card-wrapper:hover {
-    transform: none;
-    box-shadow: var(--shadow);
   }
 }
 

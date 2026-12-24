@@ -1,0 +1,64 @@
+:root {
+  --color-bg: #FFFDF5;
+  --color-surface: #FFFFFF;
+  --color-surface-raised: #FFF3B0;
+  --color-surface-hover: #FFE66D;
+  --color-primary: #FF6B6B;
+  --color-primary-hover: #FF5252;
+  --color-secondary: #FFD23F;
+  --color-secondary-hover: #FFC107;
+  --color-accent: #74B9FF;
+  --color-accent-hover: #5AA8FF;
+  --color-text: #000000;
+  --color-text-secondary: #333333;
+  --color-muted: #666666;
+  --color-border: #000000;
+  --color-success: #88D498;
+  --color-danger: #FF6B6B;
+
+  --font-display: 'Syne', sans-serif;
+  --font-heading: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+
+  --text-display: clamp(2.5rem, 8vw, 4.5rem);
+  --text-h1: clamp(1.5rem, 5vw, 3rem);
+  --text-h2: clamp(1.25rem, 4vw, 2rem);
+  --text-h3: clamp(1.1rem, 3vw, 1.5rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-caption: 0.75rem;
+
+  --border: 3px solid #000;
+  --border-thin: 2px solid #000;
+  --border-thick: 4px solid #000;
+
+  --radius: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-full: 0;
+
+  --shadow-sm: 3px 3px 0 0 #000;
+  --shadow: 5px 5px 0 0 #000;
+  --shadow-lg: 8px 8px 0 0 #000;
+  --shadow-xl: 12px 12px 0 0 #000;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  --transition-fast: 0.1s ease;
+  --transition-base: 0.15s ease;
+  --transition-slow: 0.2s ease;
+
+  --marquee-h: 28px;
+}

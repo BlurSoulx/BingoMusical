@@ -1,0 +1,147 @@
+/* Syne - Display */
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/Syne-400-normal.woff2') format('woff2'),
+       url('../fonts/Syne-400-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/Syne-500-normal.woff2') format('woff2'),
+       url('../fonts/Syne-500-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/Syne-600-normal.woff2') format('woff2'),
+       url('../fonts/Syne-600-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/Syne-700-normal.woff2') format('woff2'),
+       url('../fonts/Syne-700-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../fonts/Syne-800-normal.woff2') format('woff2'),
+       url('../fonts/Syne-800-normal.woff') format('woff');
+}
+
+/* Space Grotesk - Heading */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('../fonts/SpaceGrotesk-300-normal.woff2') format('woff2'),
+       url('../fonts/SpaceGrotesk-300-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/SpaceGrotesk-400-normal.woff2') format('woff2'),
+       url('../fonts/SpaceGrotesk-400-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/SpaceGrotesk-500-normal.woff2') format('woff2'),
+       url('../fonts/SpaceGrotesk-500-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/SpaceGrotesk-600-normal.woff2') format('woff2'),
+       url('../fonts/SpaceGrotesk-600-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/SpaceGrotesk-700-normal.woff2') format('woff2'),
+       url('../fonts/SpaceGrotesk-700-normal.woff') format('woff');
+}
+
+/* Inter - Body */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/Inter-400-normal.woff2') format('woff2'),
+       url('../fonts/Inter-400-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/Inter-500-normal.woff2') format('woff2'),
+       url('../fonts/Inter-500-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/Inter-600-normal.woff2') format('woff2'),
+       url('../fonts/Inter-600-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/Inter-700-normal.woff2') format('woff2'),
+       url('../fonts/Inter-700-normal.woff') format('woff');
+}
+
+/* Space Mono - Mono */
+@font-face {
+  font-family: 'Space Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/SpaceMono-400-normal.woff2') format('woff2'),
+       url('../fonts/SpaceMono-400-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/SpaceMono-700-normal.woff2') format('woff2'),
+       url('../fonts/SpaceMono-700-normal.woff') format('woff');
+}
