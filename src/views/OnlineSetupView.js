@@ -15,7 +15,10 @@ export function OnlineSetupView({ onNavigate }) {
       <p class="text-secondary">Creá una sala o unite con la de tus amigos</p>
     </div>
 
-    <button class="btn btn-secondary btn-sm" id="btn-retry" style="display:none;width:100%;margin-bottom:var(--sp-4);">REINTENTAR CONEXIÓN</button>
+    <div class="conn-retry" id="conn-retry" hidden>
+      <button class="btn btn-secondary btn-sm" id="btn-retry">REINTENTAR</button>
+      <span class="conn-retry-msg" id="conn-error-msg"></span>
+    </div>
 
     <section class="online-field">
       <label class="field-label" for="player-name">Tu nombre</label>
@@ -62,6 +65,8 @@ export function OnlineSetupView({ onNavigate }) {
 
   const connStatus = el.querySelector('#conn-status');
   const retryBtn = el.querySelector('#btn-retry');
+  const retryWrap = el.querySelector('#conn-retry');
+  const connMsg = el.querySelector('#conn-error-msg');
   const nameInput = el.querySelector('#player-name');
   const codeInput = el.querySelector('#room-code');
 
@@ -110,28 +115,42 @@ export function OnlineSetupView({ onNavigate }) {
   });
 
   // ── Estado de conexión ──
+  // socket.io solo trae mensajes genericos de red; se traducen a lo que le
+  // paso al usuario y lo no reconocido se muestra tal cual.
+  function describeConnError(err) {
+    const msg = (err && err.message) || 'Error desconocido';
+    if (/timeout/i.test(msg)) return 'Se agotó el tiempo de espera del servidor';
+    if (/xhr poll/i.test(msg)) return 'El servidor no respondió a la petición';
+    if (/websocket/i.test(msg)) return 'No se pudo abrir la conexión';
+    if (/cors|blocked/i.test(msg)) return 'El navegador bloqueó la conexión (CORS)';
+    return msg;
+  }
   function setConn(state) {
     connStatus.dataset.state = state;
     connStatus.textContent = state === 'live' ? 'Live' : 'Offline';
   }
 
+  let onConnError = null;
   function watchConnection() {
     const socket = getSocket();
+    if (onConnError) socket.off('connect_error', onConnError);
     if (socket.connected) {
       setConn('live');
-      retryBtn.style.display = 'none';
+      retryWrap.hidden = true;
       return;
     }
     setConn('offline');
-    retryBtn.style.display = 'none';
+    retryWrap.hidden = true;
     socket.once('connect', () => {
       setConn('live');
-      retryBtn.style.display = 'none';
+      retryWrap.hidden = true;
     });
-    socket.once('connect_error', () => {
+    onConnError = (err) => {
       setConn('offline');
-      retryBtn.style.display = 'block';
-    });
+      connMsg.textContent = describeConnError(err);
+      retryWrap.hidden = false;
+    };
+    socket.on('connect_error', onConnError);
   }
 
   watchConnection();

@@ -754,6 +754,28 @@
   color: var(--color-danger);
 }
 
+/* ── Reintentar conexión: boton chico con el error al costado ── */
+.conn-retry {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.conn-retry[hidden] {
+  display: none;
+}
+
+.conn-retry-msg {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  line-height: 1.35;
+  color: var(--color-danger);
+  overflow-wrap: anywhere;
+}
+
 /* ── Jugar Online: campos con etiqueta y tarjetas de camino ── */
 .online-field {
   /* mismo ancho que las path-cards: todo armonico en el shell.
