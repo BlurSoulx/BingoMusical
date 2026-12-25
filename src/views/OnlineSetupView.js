@@ -37,7 +37,7 @@ export function OnlineSetupView({ onNavigate }) {
             <p class="path-desc">Abrís la sala y le pasás el código a tus amigos.</p>
           </div>
         </div>
-        <button class="btn btn-primary" id="btn-create">CREAR SALA</button>
+        <button class="btn btn-primary btn-lg" id="btn-create">CREAR SALA</button>
         <p class="field-error" id="create-error" hidden></p>
       </section>
 
@@ -53,7 +53,7 @@ export function OnlineSetupView({ onNavigate }) {
         <input type="text" id="room-code" class="nb-input nb-input-code" placeholder="9RYJ"
                maxlength="4" inputmode="text" autocapitalize="characters" spellcheck="false"
                autocomplete="off" enterkeyhint="go" />
-        <button class="btn btn-accent" id="btn-join">ENTRAR</button>
+        <button class="btn btn-accent btn-lg" id="btn-join">ENTRAR</button>
         <p class="field-error" id="join-error" hidden></p>
       </section>
     </div>

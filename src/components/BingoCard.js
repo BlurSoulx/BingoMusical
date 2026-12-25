@@ -1,12 +1,12 @@
 import { formatYear } from '../utils/formatters.js';
 
-export function BingoCard(card, { onCellClick, markedSongs = {} } = {}) {
+export function BingoCard(card, { onCellClick, markedSongs = {}, label = null } = {}) {
   const el = document.createElement('div');
   el.className = 'bingo-card';
 
   const numberEl = document.createElement('div');
   numberEl.className = 'bingo-card-number';
-  numberEl.textContent = `CARTÓN ${String(card.number).padStart(2, '0')}`;
+  numberEl.textContent = label || `CARD ${String(card.number).padStart(2, '0')}`;
   el.appendChild(numberEl);
 
   const grid = document.createElement('div');

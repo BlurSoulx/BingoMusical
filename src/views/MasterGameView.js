@@ -218,7 +218,7 @@ export function MasterGameView({ onNavigate }) {
         <h2>¡BINGO!</h2>
         <p class="winner-name">${winner.playerName}</p>
         <p class="winner-detail">${winner.type === 'bingo' ? 'Cartón completo' : 'Línea en ' + winner.detail}</p>
-        <button class="btn btn-primary" id="btn-close-bingo">CONTINUAR</button>
+        <button class="btn btn-primary btn-lg" id="btn-close-bingo">CONTINUAR</button>
       </div>
     `;
     document.body.appendChild(overlay);

@@ -419,20 +419,129 @@
   font-size: var(--text-small);
 }
 
-.cards-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--sp-4);
+/* ── Selección de cards: lista desplegable, la elegida queda marcada ── */
+.cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-3);
+}
+
+.cards-item {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.cards-item.is-selected {
+  border-color: rgba(46, 213, 115, 0.55);
+  box-shadow: 0 0 0 1px rgba(46, 213, 115, 0.3), var(--shadow-sm);
+}
+
+.cards-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  color: var(--color-text);
+}
+
+.cards-head:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.cards-head-label {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--text-body);
+  letter-spacing: 0.06em;
+}
+
+.cards-head-meta {
+  flex: 1;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+}
+
+/* Distintivo de selección: esta es la card con la que jugás */
+.cards-pick {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(46, 213, 115, 0.35);
+}
+
+.cards-item.is-selected .cards-pick {
+  display: flex;
+}
+
+.cards-chevron {
+  display: flex;
+  color: var(--color-text-secondary);
+  transition: transform var(--transition-base);
+}
+
+.cards-item.is-open .cards-chevron {
+  transform: rotate(90deg);
+}
+
+.cards-body {
+  padding: 0 var(--sp-3) var(--sp-3);
+}
+
+.cards-body[hidden] {
+  display: none;
 }
 
 .bingo-card-wrapper {
   cursor: pointer;
-  transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
 .bingo-card-wrapper:hover {
-  transform: translateY(-4px);
   box-shadow: var(--shadow-lg);
+}
+
+.cards-counter {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.08em;
+  min-height: 1.2em;
+}
+
+/* Barra inferior sólida: tapa lo de atrás de forma limpia (el degradado dejaba
+   transparentar el texto de la card y se veía feo) */
+.cards-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  padding: var(--sp-4) 0 calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
 }
 
 .bingo-card {
@@ -1090,9 +1199,6 @@
     padding: var(--sp-4) var(--sp-3);
   }
 
-  .cards-grid {
-    gap: var(--sp-3);
-  }
 
   .game-view {
     padding: var(--sp-3);
@@ -1218,10 +1324,6 @@
 }
 
 @media (min-width: 768px) {
-  .cards-grid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: var(--sp-6);
-  }
 
   /* preset-grid sigue en fila con scroll */
 

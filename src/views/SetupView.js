@@ -83,8 +83,8 @@ export function SetupView({ onNavigate }) {
     </section>
 
     <div class="setup-footer">
-      <button class="btn btn-secondary" id="btn-cancel">Cancelar</button>
-      <button class="btn btn-primary" id="btn-preview">Ver Preview →</button>
+      <button class="btn btn-secondary btn-lg" id="btn-cancel">Cancelar</button>
+      <button class="btn btn-primary btn-lg" id="btn-preview">Ver Preview →</button>
     </div>
     </div>
   `;

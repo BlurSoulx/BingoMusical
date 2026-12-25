@@ -37,13 +37,13 @@ export function PreviewView({ onNavigate }) {
         ${settings.cardCount} cartones · ${cols}×${rows} · ${pool.length} canciones disponibles
       </div>
       <div class="preview-actions">
-        <button class="btn btn-secondary" id="btn-edit">Editar</button>
-        <button class="btn btn-primary" id="btn-generate">GENERAR BINGOS</button>
+        <button class="btn btn-secondary btn-lg" id="btn-edit">Editar</button>
+        <button class="btn btn-primary btn-lg" id="btn-generate">GENERAR BINGOS</button>
       </div>
     </div>
 
     <div class="preview-mini-card">
-      <h3>Preview de Cartón</h3>
+      <h3>Preview de la card</h3>
       <div id="preview-card-container"></div>
     </div>
   `;

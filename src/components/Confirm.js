@@ -21,8 +21,8 @@ export function confirmDialog({
         <h2 class="modal-title" id="confirm-title">${title}</h2>
         <p class="confirm-message">${message}</p>
         <div class="confirm-actions">
-          <button class="btn btn-secondary" data-act="cancel" type="button">${cancelText}</button>
-          <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-act="ok" type="button">${confirmText}</button>
+          <button class="btn btn-secondary btn-lg" data-act="cancel" type="button">${cancelText}</button>
+          <button class="btn btn-lg ${danger ? 'btn-danger' : 'btn-primary'}" data-act="ok" type="button">${confirmText}</button>
         </div>
       </div>
     `;
