@@ -9,6 +9,7 @@
  * recarga la pagina.
  */
 const THRESHOLD = 72;
+const CIRC = 2 * Math.PI * 17; // r=17 del svg del arco
 const MAX_PULL = 96;
 
 export function initPullToRefresh(root) {
@@ -17,6 +18,8 @@ export function initPullToRefresh(root) {
   const indicator = document.createElement('div');
   indicator.className = 'ptr-indicator';
   indicator.setAttribute('aria-hidden', 'true');
+  // Arco estilo Material: viewBox 40, r=17, stroke=5 (3px reales a 24px de svg)
+  indicator.innerHTML = '<svg class="ptr-arc" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" /></svg>';
   // En body: render() hace app.innerHTML='' en cada vista y lo borraria.
   // El shell siempre esta centrado, asi que left:50% sigue siendo su centro.
   document.body.appendChild(indicator);
@@ -33,7 +36,9 @@ export function initPullToRefresh(root) {
     const d = value <= 0 ? 0 : value > 48 ? 48 + (value - 48) * 0.35 : value;
     const shown = Math.min(d, MAX_PULL);
     indicator.style.setProperty('--ptr-d', shown + 'px');
-    indicator.style.setProperty('--ptr-rot', Math.round(shown * 4) + 'deg');
+    const frac = Math.min(Math.max(value, 0) / THRESHOLD, 1);
+    indicator.style.setProperty('--ptr-arc', (frac * 0.8 * CIRC).toFixed(1) + 'px');
+    indicator.style.setProperty('--ptr-rot', Math.round(frac * 540) + 'deg');
     indicator.style.opacity = String(Math.max(0, Math.min(1, (shown - 16) / 28)));
     indicator.classList.toggle('is-ready', value >= THRESHOLD);
   }
@@ -47,6 +52,8 @@ export function initPullToRefresh(root) {
     }
     indicator.classList.remove('is-ready');
     indicator.style.setProperty('--ptr-d', '0px');
+    indicator.style.setProperty('--ptr-arc', '0px');
+    indicator.style.setProperty('--ptr-rot', '0deg');
     indicator.style.opacity = '0';
   }
 
