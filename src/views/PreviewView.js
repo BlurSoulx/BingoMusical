@@ -3,6 +3,7 @@ import { shuffle } from '../utils/random.js';
 import { dealCards } from '../utils/bingoGenerator.js';
 import { mockSongs } from '../data/mockSongs.js';
 import { BingoCard } from '../components/BingoCard.js';
+import { icon } from '../components/icons.js';
 
 export function PreviewView({ onNavigate }) {
   const { settings, songs } = getState();
@@ -22,7 +23,7 @@ export function PreviewView({ onNavigate }) {
 
   el.innerHTML = `
     <div class="setup-header">
-      <button class="btn btn-ghost btn-sm" id="btn-back">← Editar</button>
+      <button class="btn btn-ghost btn-icon" id="btn-back" aria-label="Volver">${icon('arrowLeft', { size: 20 })}</button>
       <h1>Vista Previa</h1>
     </div>
 

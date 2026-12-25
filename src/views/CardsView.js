@@ -17,7 +17,7 @@ export function CardsView({ onNavigate }) {
 
   el.innerHTML = `
     <div class="cards-header">
-      <button class="btn btn-ghost btn-sm" id="btn-back">← Volver</button>
+      <button class="btn btn-ghost btn-icon" id="btn-back" aria-label="Volver">${icon('arrowLeft', { size: 20 })}</button>
       <h1>Cargando canciones...</h1>
       <p id="loading-status">${settings.source === 'playlist' ? 'Leyendo tu playlist de YouTube…' : 'Buscando canciones…'}</p>
     </div>
@@ -92,7 +92,7 @@ function renderCards(el, cards, onNavigate) {
 
   el.innerHTML = `
     <div class="cards-header">
-      <button class="btn btn-ghost btn-sm" id="btn-back">← Volver</button>
+      <button class="btn btn-ghost btn-icon" id="btn-back" aria-label="Volver">${icon('arrowLeft', { size: 20 })}</button>
       <h1>ELEGÍ TU CARD</h1>
       <p>${n} ${n === 1 ? 'card generada' : 'cards generadas'} · tocá una para desplegar</p>
       <div class="cards-counter" id="cards-counter" role="status">Elegí una card</div>

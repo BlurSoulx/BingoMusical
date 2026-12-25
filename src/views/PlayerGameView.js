@@ -46,7 +46,7 @@ export function PlayerGameView({ onNavigate }) {
     el.innerHTML = `
       <div class="player-rotate-container">
         <div class="player-topbar">
-          <button class="player-back" id="btn-exit" aria-label="Salir de la partida">${icon('arrowLeft', { size: 22 })}</button>
+          <button class="btn btn-ghost btn-icon" id="btn-exit" aria-label="Salir de la partida">${icon('arrowLeft', { size: 20 })}</button>
           <span class="player-room-code">${onlineRoomCode}</span>
           <span class="player-song-count">${idx + 1}/${songs.length}</span>
         </div>

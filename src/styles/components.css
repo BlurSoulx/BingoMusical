@@ -197,27 +197,42 @@
   min-height: 36px;
 }
 
-/* Flecha de vuelta: mismo container y mismo padding que la del juego
-   (.player-back: 16px desktop / 12px movil del borde del shell) */
-.setup-header #btn-back {
+/* Flecha de vuelta: un solo estilo de container, igual en home, setup,
+   preview, cards, sala y partida online (antes cada pantalla tenía el suyo) */
+.setup-header #btn-back,
+.cards-header #btn-back,
+.room-bar #btn-leave,
+.player-topbar #btn-exit {
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   color: var(--color-text);
-  display: flex; /* bloque: text-align del header no lo centra */
+  display: flex;
+  /* en headers centrados la flecha queda pegada a la izquierda */
+  margin-right: auto;
+  flex-shrink: 0;
 }
 
-.setup-header #btn-back:hover {
+.setup-header #btn-back:hover,
+.cards-header #btn-back:hover,
+.room-bar #btn-leave:hover,
+.player-topbar #btn-exit:hover {
   background: var(--color-surface-hover);
   border-color: var(--color-primary);
+  color: var(--color-text);
 }
 
-.setup-header #btn-back:active {
+.setup-header #btn-back:active,
+.cards-header #btn-back:active,
+.room-bar #btn-leave:active,
+.player-topbar #btn-exit:active {
   transform: scale(0.92);
 }
 
 .btn-icon {
   width: 44px;
   height: 44px;
+  /* el min-height de .btn (52) le ganaba y quedaba un rectángulo */
+  min-height: 44px;
   padding: 0;
   border-radius: var(--radius-full);
 }
@@ -551,13 +566,19 @@
 }
 
 .toast-container {
-  position: fixed;
-  bottom: var(--sp-6);
-  right: var(--sp-6);
+  /* absolute dentro de #app (que es relative): el toast acompaña a la shell
+     en vez de quedarse en el borde derecho de la ventana */
+  position: absolute;
+  left: var(--sp-4);
+  right: var(--sp-4);
+  bottom: var(--sp-4);
   z-index: 2000;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--sp-2);
+  /* no tapa los botones de abajo */
+  pointer-events: none;
 }
 
 .toast {
@@ -571,6 +592,8 @@
   color: var(--color-text);
   box-shadow: var(--shadow);
   animation: toast-in var(--transition-base) ease forwards;
+  max-width: 100%;
+  text-align: center;
 }
 
 .toast.success {
@@ -1342,18 +1365,7 @@
     width: 100%;
     max-height: 90dvh;
   }
-
-  .toast-container {
-    left: var(--sp-4);
-    right: var(--sp-4);
-    bottom: var(--sp-4);
-  }
-
-  .toast {
-    width: 100%;
-  }
 }
-
 
 /* Controles de reproducción (host) */
 .game-controls {

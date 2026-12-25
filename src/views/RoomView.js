@@ -1,5 +1,6 @@
 import { getSocket, onRoomUpdate, startGame, updateRoomSettings, onGameStarted, onNewMaster, disconnect } from '../services/socketService.js';
 import { confirmDialog } from '../components/Confirm.js';
+import { icon } from '../components/icons.js';
 import { setState } from '../state/appState.js';
 import { buildCatalog } from '../services/spotifyService.js';
 import { genres, decades, presets, popularityLevels } from '../data/mockSongs.js';
@@ -182,9 +183,9 @@ export function RoomView({ onNavigate, params }) {
         </section>
       `}
 
-      <section class="setup-section" style="width:100%;max-width:400px;text-align:center;">
-        <button class="btn btn-ghost btn-sm" id="btn-leave">Salir de la sala</button>
-      </section>
+      <div class="room-bar">
+        <button class="btn btn-ghost btn-icon" id="btn-leave" aria-label="Salir de la sala">${icon('arrowLeft', { size: 20 })}</button>
+      </div>
     `;
 
     if (isMaster) {

@@ -28,7 +28,11 @@ function navigate(view, params) {
 function render() {
   const { currentView, _viewParams } = getState();
 
+  /* El toast vive dentro de #app; al limpiar no lo pierde (si no, "Ahora sos
+     el host" desaparecía apenas se navegaba). */
+  const toastContainer = app.querySelector('.toast-container');
   app.innerHTML = '';
+  if (toastContainer) app.appendChild(toastContainer);
 
   const hideNav = currentView === 'player-game' || currentView === 'master-game';
   if (!hideNav) {

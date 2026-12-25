@@ -7,7 +7,7 @@ export function OnlineSetupView({ onNavigate }) {
 
   el.innerHTML = `
     <div class="setup-header">
-      <button class="btn btn-ghost btn-sm btn-icon" id="btn-back" aria-label="Volver">${icon('arrowLeft', { size: 18 })}</button>
+      <button class="btn btn-ghost btn-icon" id="btn-back" aria-label="Volver">${icon('arrowLeft', { size: 20 })}</button>
       <div class="online-title-row">
         <h1>Jugar Online</h1>
         <span class="live-badge" id="conn-status" data-state="offline">Offline</span>

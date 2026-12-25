@@ -12,7 +12,7 @@ export function SetupView({ onNavigate }) {
 
   el.innerHTML = `
     <div class="setup-header">
-      <button class="btn btn-ghost btn-sm btn-icon" id="btn-back" aria-label="Volver">${icon('arrowLeft', { size: 18 })}</button>
+      <button class="btn btn-ghost btn-icon" id="btn-back" aria-label="Volver">${icon('arrowLeft', { size: 20 })}</button>
       <h1>Configurar Bingo</h1>
       <p class="text-secondary">Personaliza tu partida de Music Bingo</p>
     </div>
@@ -60,7 +60,7 @@ export function SetupView({ onNavigate }) {
 
     <section class="setup-section">
       <h2 class="section-label">Tamaño del Cartón</h2>
-      <div class="size-selector" id="sizes"></div>
+      <div class="chip-group" id="sizes"></div>
     </section>
 
     <section class="setup-section">
@@ -152,11 +152,11 @@ export function SetupView({ onNavigate }) {
   sizeOptions.forEach((opt) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `size-option${settings.cardRows === opt.rows && settings.cardCols === opt.cols ? ' active' : ''}`;
+    btn.className = `chip${settings.cardRows === opt.rows && settings.cardCols === opt.cols ? ' active' : ''}`;
     btn.textContent = opt.label;
     btn.addEventListener('click', () => {
       updateSettings({ cardRows: opt.rows, cardCols: opt.cols });
-      sizesContainer.querySelectorAll('.size-option').forEach((b) => b.classList.remove('active'));
+      sizesContainer.querySelectorAll('.chip').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
     });
     sizesContainer.appendChild(btn);

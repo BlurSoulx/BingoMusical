@@ -3,7 +3,9 @@ export function showToast(message, type = 'info') {
   if (!container) {
     container = document.createElement('div');
     container.className = 'toast-container';
-    document.body.appendChild(container);
+    /* Dentro de #app: así el toast queda en la columna de la app y no en el
+       borde de la ventana (en desktop se salía de la shell móvil). */
+    (document.querySelector('#app') || document.body).appendChild(container);
   }
   const el = document.createElement('div');
   el.className = type === 'success' ? 'toast success' : 'toast';
