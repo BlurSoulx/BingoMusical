@@ -152,3 +152,50 @@ img {
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+/* ── Pull-to-refresh propio (el nativo no aplica: el scroll vive en el shell) ── */
+.ptr-indicator {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: 1500;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  border: var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(calc(var(--ptr-d, 0px) - 36px));
+}
+
+.ptr-indicator.is-settling {
+  transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.2s ease;
+}
+
+.ptr-indicator::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  transform: rotate(var(--ptr-rot, 0deg));
+}
+
+.ptr-indicator.is-ready::after {
+  border-top-color: var(--color-accent);
+}
+
+.ptr-indicator.is-loading::after {
+  animation: ptr-spin 0.7s linear infinite;
+}
+
+@keyframes ptr-spin {
+  to { transform: rotate(360deg); }
+}

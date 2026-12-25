@@ -39,6 +39,8 @@
   --radius-lg: 18px;
   --radius-xl: 24px;
   --radius-full: 999px;
+  /* ancho de columnas de contenido: en el celular (360px) da 331, en desktop 340 */
+  --content-w: min(340px, 92vw);
 
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);

@@ -12,8 +12,10 @@ import { RoomView } from './views/RoomView.js';
 import { MasterGameView } from './views/MasterGameView.js';
 import { PlayerGameView } from './views/PlayerGameView.js';
 import { joinRoom, onGameStarted, getSocket } from './services/socketService.js';
+import { initPullToRefresh } from './services/pullToRefresh.js';
 
 const app = document.getElementById('app');
+initPullToRefresh(app);
 let currentCleanup = null;
 
 function navigate(view, params) {

@@ -171,7 +171,7 @@
 #btn-create-playlist,
 #btn-again {
   width: 100%;
-  max-width: 310px;
+  max-width: var(--content-w);
   margin-inline: auto;
   display: flex;
 }
@@ -182,13 +182,13 @@
   min-height: 36px;
 }
 
-/* Flecha de vuelta: mismo container que la del juego en ejecucion
-   (.player-back) y al ras del borde del shell */
+/* Flecha de vuelta: mismo container y mismo padding que la del juego
+   (.player-back: 16px desktop / 12px movil del borde del shell) */
 .setup-header #btn-back {
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   color: var(--color-text);
-  margin-left: calc(var(--sp-1) - var(--sp-4));
+  display: flex; /* bloque: text-align del header no lo centra */
 }
 
 .setup-header #btn-back:hover {
@@ -689,6 +689,29 @@
 }
 
 /* ── Jugar Online: estado Live / Offline junto al título ── */
+/* Jugar Online: el header va centrado como el input y las cards */
+.online-view .setup-header {
+  text-align: center;
+}
+
+.online-view .setup-header #btn-back {
+  margin-right: auto;
+}
+
+.online-view .online-title-row {
+  justify-content: center;
+}
+
+/* El margin-bottom del h1 cuenta dentro del flex y desalineaba la capsula
+   Live 4px hacia abajo; el ritmo vertical lo retoma el subtitulo. */
+.online-view .online-title-row h1 {
+  margin-bottom: 0;
+}
+
+.online-view .setup-header .text-secondary {
+  margin-top: var(--sp-2);
+}
+
 .online-title-row {
   display: flex;
   align-items: center;
@@ -736,7 +759,7 @@
   /* mismo ancho que las path-cards: todo armonico en el shell.
      width:100% porque en flex queda fit-content y el input se achicaba solo. */
   width: 100%;
-  max-width: 310px;
+  max-width: var(--content-w);
   margin-inline: auto;
   margin-bottom: var(--sp-5);
 }
@@ -779,8 +802,8 @@
 }
 
 .path-card {
-  /* mismo ancho que el input del nombre (viewport del celular: 360px) */
-  max-width: 310px;
+  /* mismo ancho que el input del nombre */
+  max-width: var(--content-w);
   margin-inline: auto;
   background: var(--color-surface);
   border: 1px solid var(--color-border);

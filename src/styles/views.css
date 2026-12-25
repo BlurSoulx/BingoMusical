@@ -86,7 +86,7 @@
   gap: var(--sp-3);
   align-items: center;
   width: 100%;
-  max-width: 320px;
+  max-width: var(--content-w);
   flex-direction: column;
 }
 
@@ -1066,7 +1066,7 @@
 
   /* viewport real de 360px (Moto One Fusion): 340 no limitaba nada */
   .home-actions {
-    max-width: 310px;
+    max-width: var(--content-w);
     margin-inline: auto;
   }
 
