@@ -156,8 +156,9 @@ img {
 /* ── Pull-to-refresh estilo Material (SwipeRefresh / M3 PullToRefresh) ──
    Disco circular de 40dp con sombra; adentro un arco de puntas redondas que
    mientras tiras crece con la fraccion del pull (MaxProgressArc 0.8) y rota
-   con ella. Al pasar el umbral pasa a la animacion indeterminada clasica de
-   Android: rotacion lineal 2s + sweep creciendo 1.5s. */
+   con ella; al completar el primer giro aparece la flecha de su punta, que
+   gira hasta el limite donde se queda quieta. Al soltar el indicador se
+   descarta de inmediato y recarga la pagina. */
 .ptr-indicator {
   position: fixed;
   top: 0;
@@ -199,20 +200,20 @@ img {
   stroke-dasharray: var(--ptr-arc, 0px) 107;
 }
 
-/* Indeterminada clasica de Android (CircularProgressDrawable) */
-.ptr-indicator.is-ready .ptr-arc circle,
-.ptr-indicator.is-loading .ptr-arc circle {
-  animation:
-    ptr-rotate 2s linear infinite,
-    ptr-sweep 1.5s ease-in-out infinite;
+/* Flecha en la punta del arco: aparece al completar el primer giro, gira con
+   el spinner y en el limite queda quieta. Se oculta mientras la pagina carga. */
+.ptr-arrow {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.18s ease;
 }
 
-@keyframes ptr-rotate {
-  to { transform: rotate(360deg); }
+.ptr-indicator.is-armed .ptr-arrow {
+  opacity: 1;
 }
 
-@keyframes ptr-sweep {
-  0% { stroke-dasharray: 0.5px 107px; stroke-dashoffset: 0; }
-  50% { stroke-dasharray: 53px 107px; stroke-dashoffset: -18.7px; }
-  100% { stroke-dasharray: 53px 107px; stroke-dashoffset: -66.8px; }
-}
+
