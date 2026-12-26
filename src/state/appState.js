@@ -19,6 +19,8 @@ const state = {
     youtubePlaylist: '',
   },
   songs: [],
+  // Título de la playlist de YouTube recién leída (para el historial)
+  playlistTitle: '',
   bingoCards: [],
   currentCard: null,
   // Orden de reproducción local (null = orden del cartón). Se fija al entrar

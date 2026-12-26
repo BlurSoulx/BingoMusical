@@ -332,7 +332,9 @@ export async function fetchPlaylist(rawUrl) {
   if (videos.length === 0) {
     throw httpError(404, 'La playlist está vacía o no se pudieron leer sus videos');
   }
-  return videos;
+  // Título de la playlist (lo usa el historial en el cliente).
+  const title = String(data?.title || '').trim();
+  return { title, videos };
 }
 
 /* ------------------------------------------------------------------ */
@@ -581,8 +583,8 @@ function handle(res, fn) {
 // GET /api/yt/playlist?url=<youtube playlist url>
 ytRouter.get('/playlist', (req, res) => {
   handle(res, async () => {
-    const videos = await fetchPlaylist(req.query.url);
-    res.json({ videos, count: videos.length });
+    const { title, videos } = await fetchPlaylist(req.query.url);
+    res.json({ title, videos, count: videos.length });
   });
 });
 

@@ -1,6 +1,7 @@
 import { mockSongs } from '../data/mockSongs.js';
 import { apiUrl } from './api.js';
 import { fetchYtPlaylist, prepare } from './ytClient.js';
+import { setState } from '../state/appState.js';
 
 let available = null;
 
@@ -26,7 +27,8 @@ export async function searchTracks(query, limit = 30) {
 export async function buildCatalog(settings) {
   // Playlist de YouTube: manda sobre Spotify/mock y usa el backend yt-dlp.
   if (settings && settings.source === 'playlist' && settings.youtubePlaylist) {
-    const videos = await fetchYtPlaylist(settings.youtubePlaylist);
+    const { title, videos } = await fetchYtPlaylist(settings.youtubePlaylist);
+    setState({ playlistTitle: title });
     const songs = videos.map((v) => ({
       id: `yt-${v.id}`,
       videoId: v.id,

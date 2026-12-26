@@ -4,6 +4,7 @@ import { icon } from '../components/icons.js';
 import { shuffle } from '../utils/random.js';
 import { BingoCard } from '../components/BingoCard.js';
 import { buildCatalog } from '../services/spotifyService.js';
+import { savePlaylist } from '../utils/playlistHistory.js';
 
 export function CardsView({ onNavigate }) {
   const { settings, bingoCards, songs } = getState();
@@ -38,6 +39,15 @@ async function loadSongsAndGenerate(el, settings, onNavigate) {
       settings.source === 'playlist' ? 'Leyendo tu playlist de YouTube…' : 'Buscando canciones…';
     const catalog = await buildCatalog(settings);
     setState({ songs: catalog });
+
+    // Playlist de YouTube leída OK → queda guardada para la próxima.
+    if (settings.source === 'playlist' && settings.youtubePlaylist) {
+      savePlaylist({
+        url: settings.youtubePlaylist,
+        title: getState().playlistTitle,
+        count: catalog.length,
+      });
+    }
 
     statusEl.textContent = 'Generando cards…';
     await new Promise((r) => setTimeout(r, 300));

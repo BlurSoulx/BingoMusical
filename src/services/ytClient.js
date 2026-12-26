@@ -3,7 +3,7 @@ import { apiUrl } from './api.js';
 /**
  * Cliente del backend de YouTube (ytService.js en el server).
  *
- *   GET  /api/yt/playlist?url=...  -> videos [{id,title,artist,duration}]
+ *   GET  /api/yt/playlist?url=...  -> {title, videos:[{id,title,artist,duration}]}
  *   POST /api/yt/prepare           -> encola descargas (prefetch)
  *   GET  /api/yt/status?ids=a,b    -> { ready, pending, failed }
  *   GET  /api/yt/audio/:id         -> bytes de audio (mp3) con Range
@@ -39,7 +39,7 @@ export async function fetchYtPlaylist(url) {
   if (!res.ok) throw new Error(data.error || 'No se pudo leer la playlist de YouTube');
   const videos = Array.isArray(data.videos) ? data.videos : [];
   if (videos.length === 0) throw new Error('La playlist está vacía');
-  return videos;
+  return { title: String(data.title || ''), videos };
 }
 
 /** Encola descargas. Nunca lanza: el prefetch es best-effort. */

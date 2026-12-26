@@ -2,8 +2,10 @@ import { genres, decades, regions, presets, popularityLevels } from '../data/moc
 import { Dropdown } from '../components/Dropdown.js';
 import { Switch } from '../components/Switch.js';
 import { icon } from '../components/icons.js';
+import { showToast } from '../components/Toast.js';
 import { getState, updateSettings } from '../state/appState.js';
 import * as audio from '../services/audioService.js';
+import { loadPlaylists, removePlaylist } from '../utils/playlistHistory.js';
 
 export function SetupView({ onNavigate }) {
   const { settings } = getState();
@@ -30,6 +32,11 @@ export function SetupView({ onNavigate }) {
                value="${settings.youtubePlaylist || ''}" />
         <p class="field-help">El bingo usa esas canciones con audio real. Se van descargando mientras jugás.</p>
         <p class="field-error" id="yt-error" hidden></p>
+
+        <div class="playlist-history" id="playlist-history" hidden>
+          <span class="section-label">Usadas antes</span>
+          <div class="chip-group" id="playlist-history-list"></div>
+        </div>
       </section>
       <div class="setup-footer">
         <button class="btn btn-primary btn-lg" id="btn-create-playlist">CREAR BINGO</button>
@@ -208,6 +215,53 @@ export function SetupView({ onNavigate }) {
   ytInput.addEventListener('input', syncPlaylist);
   ytInput.addEventListener('change', syncPlaylist);
 
+  // Historial: clic en una chip = la carga en el input (y en los settings).
+  const historyWrap = el.querySelector('#playlist-history');
+  const historyList = el.querySelector('#playlist-history-list');
+
+  function renderHistory() {
+    const list = loadPlaylists();
+    historyWrap.hidden = list.length === 0;
+    historyList.textContent = '';
+    list.forEach((p) => {
+      const row = document.createElement('div');
+      row.className = 'history-row';
+
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip history-chip';
+      chip.title = p.url;
+      const label = p.title || shortUrl(p.url);
+      chip.innerHTML =
+        icon('music', { size: 16 }) +
+        '<span class="history-chip-text"></span>' +
+        (p.count ? '<span class="history-chip-count">' + p.count + '</span>' : '');
+      // El texto va por textContent: la URL/ título no pasa por innerHTML.
+      chip.querySelector('.history-chip-text').textContent = label;
+      chip.addEventListener('click', () => {
+        ytInput.value = p.url;
+        syncPlaylist();
+        ytInput.focus();
+        showToast('Playlist cargada', 'success');
+      });
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn btn-ghost btn-icon history-del';
+      del.setAttribute('aria-label', 'Quitar del historial');
+      del.innerHTML = icon('prohibited', { size: 16 });
+      del.addEventListener('click', () => {
+        removePlaylist(p.url);
+        renderHistory();
+      });
+
+      row.append(chip, del);
+      historyList.appendChild(row);
+    });
+  }
+
+  renderHistory();
+
   // Tabs: Playlist vs Personalizado
   const tabButtons = Array.from(el.querySelectorAll('.tab'));
   const tabPanels = Array.from(el.querySelectorAll('.tab-panel'));
@@ -271,4 +325,15 @@ export function SetupView({ onNavigate }) {
   el.querySelector('#btn-preview').addEventListener('click', () => onNavigate('preview'));
 
   return el;
+}
+/** "PLabc…xyz" legible cuando no hay título de la playlist. */
+function shortUrl(url) {
+  try {
+    const u = new URL(url);
+    const id = u.searchParams.get('list');
+    if (id) return id.length > 18 ? id.slice(0, 14) + '…' : id;
+    return u.hostname.replace('www.', '');
+  } catch {
+    return url;
+  }
 }

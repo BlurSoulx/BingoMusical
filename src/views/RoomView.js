@@ -72,7 +72,8 @@ export function RoomView({ onNavigate, params }) {
     const needed = settings.cardRows * settings.cardCols;
     const summary = settingsSummary();
     el.innerHTML = `
-      <div class="setup-header" style="text-align:center;width:100%;">
+      <div class="setup-header room-header" style="text-align:center;width:100%;">
+        <button class="btn btn-ghost btn-icon" id="btn-leave" aria-label="Salir de la sala">${icon('arrowLeft', { size: 20 })}</button>
         <h1>SALA</h1>
         <div style="font-family:var(--font-display);font-size:clamp(2rem,6vw,4rem);font-weight:900;letter-spacing:0.15em;color:var(--color-accent);margin:var(--sp-4) 0;">${code}</div>
         <p class="text-secondary">Compartí este código con los jugadores</p>
@@ -183,9 +184,6 @@ export function RoomView({ onNavigate, params }) {
         </section>
       `}
 
-      <div class="room-bar">
-        <button class="btn btn-ghost btn-icon" id="btn-leave" aria-label="Salir de la sala">${icon('arrowLeft', { size: 20 })}</button>
-      </div>
     `;
 
     if (isMaster) {

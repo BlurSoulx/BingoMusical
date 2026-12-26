@@ -160,6 +160,60 @@
   margin-bottom: var(--sp-6);
 }
 
+/* ── Historial de playlists usadas ── */
+.playlist-history {
+  margin-top: var(--sp-4);
+}
+
+.playlist-history .section-label {
+  display: block;
+  margin-bottom: var(--sp-2);
+}
+
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.history-row + .history-row {
+  margin-top: var(--sp-2);
+}
+
+.history-chip {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.history-chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-chip-count {
+  flex-shrink: 0;
+  padding: 0 var(--sp-2);
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.10);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+}
+
+.history-del {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+
+.history-del:hover {
+  color: var(--color-danger, #FF4D6D);
+}
+
 .setup-footer {
   display: flex;
   gap: var(--sp-3);
@@ -370,14 +424,18 @@
   margin-bottom: var(--sp-6);
 }
 
-/* Flecha de salir de la sala: misma posición que las demás flechas */
-.room-bar {
-  width: 100%;
-  max-width: var(--content-w);
-  margin-inline: auto;
-  display: flex;
-  justify-content: flex-start;
-  padding-top: var(--sp-2);
+/* Header de la sala: la flecha va arriba a la izquierda del título,
+   igual que en el resto de las pantallas */
+.room-header {
+  position: relative;
+  padding-top: var(--sp-1);
+}
+
+.room-header #btn-leave {
+  position: absolute;
+  left: 0;
+  top: var(--sp-1);
+  margin-right: 0;
 }
 
 .cards-header h1 {

@@ -201,7 +201,7 @@
    preview, cards, sala y partida online (antes cada pantalla tenía el suyo) */
 .setup-header #btn-back,
 .cards-header #btn-back,
-.room-bar #btn-leave,
+.room-header #btn-leave,
 .player-topbar #btn-exit {
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
@@ -214,7 +214,7 @@
 
 .setup-header #btn-back:hover,
 .cards-header #btn-back:hover,
-.room-bar #btn-leave:hover,
+.room-header #btn-leave:hover,
 .player-topbar #btn-exit:hover {
   background: var(--color-surface-hover);
   border-color: var(--color-primary);
@@ -223,7 +223,7 @@
 
 .setup-header #btn-back:active,
 .cards-header #btn-back:active,
-.room-bar #btn-leave:active,
+.room-header #btn-leave:active,
 .player-topbar #btn-exit:active {
   transform: scale(0.92);
 }
@@ -582,33 +582,113 @@
 }
 
 .toast {
-  background: var(--color-surface-raised);
-  border: var(--border);
-  border-radius: var(--radius-md);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, rgba(124, 92, 255, 0.16), rgba(255, 90, 117, 0.10)),
+    var(--color-surface-raised);
+  border: 1px solid rgba(124, 92, 255, 0.42);
+  border-radius: var(--radius-lg);
   padding: var(--sp-3) var(--sp-5);
   font-family: var(--font-heading);
   font-size: var(--text-small);
   font-weight: 600;
   color: var(--color-text);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-xl), 0 0 24px rgba(124, 92, 255, 0.22);
   animation: toast-in var(--transition-base) ease forwards;
   max-width: 100%;
   text-align: center;
 }
 
-.toast.success {
-  border-color: rgba(46, 213, 115, 0.5);
-  color: var(--color-success);
+.toast-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-accent);
+  filter: drop-shadow(0 0 8px rgba(76, 224, 179, 0.55));
 }
+
+.toast-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Barra de vida: se vacía mientras el toast está en pantalla */
+.toast-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--color-accent), #7C5CFF);
+  animation: toast-bar 2.6s linear forwards;
+}
+
+.toast--success {
+  border-color: rgba(46, 213, 115, 0.5);
+  background:
+    linear-gradient(135deg, rgba(46, 213, 115, 0.16), rgba(76, 224, 179, 0.08)),
+    var(--color-surface-raised);
+  box-shadow: var(--shadow-xl), 0 0 24px rgba(46, 213, 115, 0.20);
+}
+
+.toast--success .toast-icon {
+  color: var(--color-success);
+  filter: drop-shadow(0 0 8px rgba(46, 213, 115, 0.55));
+}
+
+.toast--success .toast-bar {
+  background: linear-gradient(90deg, var(--color-success), var(--color-accent));
+}
+
+.toast--error {
+  border-color: rgba(255, 77, 109, 0.55);
+  background:
+    linear-gradient(135deg, rgba(255, 77, 109, 0.18), rgba(255, 90, 117, 0.10)),
+    var(--color-surface-raised);
+  box-shadow: var(--shadow-xl), 0 0 24px rgba(255, 77, 109, 0.22);
+}
+
+.toast--error .toast-icon {
+  color: var(--color-danger, #FF4D6D);
+  filter: drop-shadow(0 0 8px rgba(255, 77, 109, 0.55));
+}
+
+.toast--error .toast-bar {
+  background: linear-gradient(90deg, #FF4D6D, #FF7A8A);
+}
+
+.toast.is-leaving {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+@keyframes toast-bar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px) scale(0.96);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.01);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 

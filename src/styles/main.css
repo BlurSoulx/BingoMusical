@@ -21,15 +21,34 @@ body {
   font-size: var(--text-body);
   color: var(--color-text);
   background-color: #07070B;
+  /* Grid decorativo (baja opacidad) + los dos resplandores de siempre */
   background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     radial-gradient(600px 400px at 20% 0%, rgba(124, 92, 255, 0.14), transparent 60%),
     radial-gradient(600px 500px at 90% 100%, rgba(255, 90, 117, 0.10), transparent 60%);
+  background-size: 44px 44px, 44px 44px, auto, auto;
   background-attachment: fixed;
   height: 100%;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior: none;
+}
+
+/* Grano sobre toda la app: el PNG (300x300) se repite, se mezcla en overlay y
+   no intercepta clics (pointer-events: none). Va por encima de todo. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url('../assets/noise.png');
+  background-repeat: repeat;
+  background-size: 300px 300px;
+  mix-blend-mode: overlay;
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 9999;
 }
 
 /* Shell móvil fijo: en desktop la app se ve como columna de teléfono (~430px)
@@ -42,6 +61,10 @@ body {
   display: flex;
   flex-direction: column;
   background-color: var(--color-bg);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 44px 44px, 44px 44px;
   position: relative;
 }
 
