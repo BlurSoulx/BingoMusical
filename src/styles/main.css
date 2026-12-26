@@ -36,6 +36,54 @@ body {
   overscroll-behavior: none;
 }
 
+/* ── Transición entre pantallas (View Transitions API) ──
+   Un fundido corto y nada más: la pantalla vieja baja la opacidad y la
+   nueva sube, sin desplazamiento ni escala, para que el cambio se note lo
+   menos posible. Sólo `.view` tiene nombre de transición, así que la
+   marquesina, el fondo y el ruido quedan quietos. Si el navegador no
+   soporta la API, main.js no la llama y nada de esto se aplica. */
+.view {
+  view-transition-name: screen;
+}
+
+/* Con transición disponible, el fade de entrada lo hace la transición */
+html.vt .view {
+  animation: none;
+}
+
+::view-transition-group(screen) {
+  animation-duration: var(--vt-duration);
+}
+
+::view-transition-old(screen) {
+  animation: vt-out var(--vt-duration) ease both;
+}
+
+::view-transition-new(screen) {
+  animation: vt-in var(--vt-duration) ease both;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Menos movimiento: sin fundido */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* Grano sobre toda la app: el PNG (300x300) se repite, se mezcla en overlay y
    no intercepta clics (pointer-events: none). Va por encima de todo. */
 body::after {

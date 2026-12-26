@@ -16,11 +16,32 @@ export function CardsView({ onNavigate }) {
     return el;
   }
 
+  el.classList.add('is-loading');
   el.innerHTML = `
-    <div class="cards-header">
+    <div class="cards-loading">
       <button class="btn btn-ghost btn-icon" id="btn-back" aria-label="Volver">${icon('arrowLeft', { size: 20 })}</button>
-      <h1>Cargando canciones...</h1>
-      <p id="loading-status">${settings.source === 'playlist' ? 'Leyendo tu playlist de YouTube…' : 'Buscando canciones…'}</p>
+
+      <div class="loading-stage">
+        <!-- Disco girando: el "vinilo" del bingo -->
+        <div class="loading-disc" aria-hidden="true">
+          <span class="loading-disc-grooves"></span>
+          <span class="loading-disc-hole"></span>
+          <span class="loading-disc-note">${icon('music', { size: 26 })}</span>
+        </div>
+
+        <!-- Ecualizador: 5 barras al ritmo de la carga -->
+        <div class="loading-eq" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+
+        <div class="cards-header">
+          <h1>Cargando canciones…</h1>
+          <p id="loading-status">${settings.source === 'playlist' ? 'Leyendo tu playlist de YouTube…' : 'Buscando canciones…'}</p>
+        </div>
+
+        <!-- Barra indeterminada: nunca termina de llenarse, se desliza -->
+        <div class="loading-track" aria-hidden="true"><span></span></div>
+      </div>
     </div>
   `;
 
@@ -31,12 +52,61 @@ export function CardsView({ onNavigate }) {
   return el;
 }
 
+/* Mensajes que van cambiando solos mientras la fase dura: una carga de
+   playlist puede tardar un buen rato y un texto fijo se siente trabado. */
+const PHASES = {
+  playlist: [
+    'Leyendo tu playlist de YouTube…',
+    'Pidiéndole a YouTube los videos…',
+    'Descargando el audio…',
+    'Preparando las canciones…',
+  ],
+  custom: [
+    'Buscando canciones…',
+    'Mezclando géneros y décadas…',
+    'Preparando las canciones…',
+  ],
+  cards: [
+    'Generando cards…',
+    'Revuelviendo los números…',
+    'Últimos detalles…',
+  ],
+};
+
+/** Estado de carga con mensajes en rotación. stop() corta el timer. */
+function createStatus(el) {
+  const statusEl = el.querySelector('#loading-status');
+  let list = [];
+  let i = 0;
+  let timer = null;
+
+  const paint = () => {
+    if (!statusEl || !list.length) return;
+    statusEl.textContent = list[i % list.length];
+    i += 1;
+  };
+
+  return {
+    phase(name) {
+      list = PHASES[name] || [];
+      i = 0;
+      paint();
+      if (!timer) timer = setInterval(paint, 1900);
+    },
+    stop(text) {
+      if (timer) clearInterval(timer);
+      timer = null;
+      if (text && statusEl) statusEl.textContent = text;
+    },
+  };
+}
+
 async function loadSongsAndGenerate(el, settings, onNavigate) {
   const statusEl = el.querySelector('#loading-status');
+  const status = createStatus(el);
 
   try {
-    statusEl.textContent =
-      settings.source === 'playlist' ? 'Leyendo tu playlist de YouTube…' : 'Buscando canciones…';
+    status.phase(settings.source === 'playlist' ? 'playlist' : 'custom');
     const catalog = await buildCatalog(settings);
     setState({ songs: catalog });
 
@@ -49,11 +119,12 @@ async function loadSongsAndGenerate(el, settings, onNavigate) {
       });
     }
 
-    statusEl.textContent = 'Generando cards…';
+    status.phase('cards');
     await new Promise((r) => setTimeout(r, 300));
 
     const cards = generateCards(catalog, settings);
     if (cards.length === 0) {
+      status.stop();
       const needed = (settings.cardRows || 5) * (settings.cardCols || 3);
       const h1 = el.querySelector('.cards-header h1');
       if (h1) h1.textContent = 'Faltan canciones';
@@ -65,6 +136,7 @@ async function loadSongsAndGenerate(el, settings, onNavigate) {
     }
     setState({ bingoCards: cards });
 
+    status.stop();
     renderCards(el, cards, onNavigate);
   } catch (err) {
     console.error('Error loading songs:', err);
@@ -73,12 +145,12 @@ async function loadSongsAndGenerate(el, settings, onNavigate) {
     if (settings.source === 'playlist' && settings.youtubePlaylist) {
       const h1 = el.querySelector('.cards-header h1');
       if (h1) h1.textContent = 'No se pudo leer la playlist';
-      statusEl.textContent = (err && err.message) || 'Revisá la URL de la playlist.';
+      status.stop((err && err.message) || 'Revisá la URL de la playlist.');
       statusEl.classList.add('field-error');
       return;
     }
 
-    statusEl.textContent = 'Error al cargar. Usando datos locales...';
+    status.stop('Error al cargar. Usando datos locales...');
     const cards = generateCards([], settings);
     setState({ bingoCards: cards });
     renderCards(el, cards, onNavigate);
@@ -86,6 +158,9 @@ async function loadSongsAndGenerate(el, settings, onNavigate) {
 }
 
 function renderCards(el, cards, onNavigate) {
+  // Ya no está cargando: si no se saca, la vista sigue centrada verticalmente.
+  el.classList.remove('is-loading');
+
   const { settings } = getState();
   const n = cards.length;
   const pad = (i) => String(i + 1).padStart(2, '0');

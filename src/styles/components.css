@@ -201,6 +201,7 @@
    preview, cards, sala y partida online (antes cada pantalla tenía el suyo) */
 .setup-header #btn-back,
 .cards-header #btn-back,
+.cards-loading #btn-back,
 .room-header #btn-leave,
 .player-topbar #btn-exit {
   background: var(--color-surface-raised);
@@ -214,6 +215,7 @@
 
 .setup-header #btn-back:hover,
 .cards-header #btn-back:hover,
+.cards-loading #btn-back:hover,
 .room-header #btn-leave:hover,
 .player-topbar #btn-exit:hover {
   background: var(--color-surface-hover);
@@ -223,6 +225,7 @@
 
 .setup-header #btn-back:active,
 .cards-header #btn-back:active,
+.cards-loading #btn-back:active,
 .room-header #btn-leave:active,
 .player-topbar #btn-exit:active {
   transform: scale(0.92);

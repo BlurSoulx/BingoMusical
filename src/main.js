@@ -16,16 +16,50 @@ import { joinRoom, onGameStarted, getSocket } from './services/socketService.js'
 const app = document.getElementById('app');
 let currentCleanup = null;
 
+/* ── View Transitions ─────────────────────────────────────────────
+   Al cambiar de pantalla la vista vieja se desliza hacia afuera y la
+   nueva entra desde el lado que corresponde (adelante = derecha,
+   atrás = izquierda). Si el navegador no lo soporta o el usuario pidió
+   menos movimiento, el cambio sigue siendo directo y no se rompe nada. */
+const supportsViewTransition =
+  typeof document.startViewTransition === 'function' &&
+  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Historial corto de pantallas: sirve para saber si vamos para adelante
+   o para atrás (la flecha de volver debe entrar en sentido contrario). */
+const navHistory = [];
+
 function navigate(view, params) {
   if (currentCleanup) {
     currentCleanup();
     currentCleanup = null;
   }
+
+  const back =
+    view === 'home' ||
+    (navHistory.length > 1 && navHistory[navHistory.length - 2] === view);
+  if (back) navHistory.pop();
+  else if (navHistory[navHistory.length - 1] !== view) navHistory.push(view);
+
   setState({ currentView: view, _viewParams: params });
-  render();
+  render(back ? 'back' : 'forward');
 }
 
-function render() {
+function render(direction = 'forward') {
+  const update = () => renderView(direction);
+
+  if (!supportsViewTransition) {
+    update();
+    return;
+  }
+
+  document.documentElement.classList.toggle('vt-back', direction === 'back');
+  /* Si update() tira error, finished se rechaza: lo absorbemos para que no
+     quede una promesa sin manejar (el DOM ya quedó como pudo). */
+  document.startViewTransition(update).finished.catch(() => {});
+}
+
+function renderView() {
   const { currentView, _viewParams } = getState();
 
   /* El toast vive dentro de #app; al limpiar no lo pierde (si no, "Ahora sos
@@ -131,7 +165,10 @@ async function restoreSession() {
 }
 
 async function init() {
-  render();
+  render(); /* primer pintado: con el fade de siempre, sin transición */
+  /* Recién acá se habilita: así la primera pantalla sí usa el fade de
+     .view y las siguientes usan la transición de vista. */
+  if (supportsViewTransition) document.documentElement.classList.add('vt');
   try {
     await restoreSession();
   } catch (err) {

@@ -39,6 +39,9 @@
   --radius-lg: 18px;
   --radius-xl: 24px;
   --radius-full: 999px;
+
+  /* Duración de la transición entre pantallas (View Transitions) */
+  --vt-duration: 170ms;
   /* ancho de columnas de contenido: en el celular (360px) da 331, en desktop 340 */
   --content-w: min(340px, 92vw);
 

@@ -148,6 +148,9 @@
 
 .setup-header {
   margin-bottom: var(--sp-6);
+  /* Título y subtítulo centrados (igual que .cards-header); la flecha
+     queda sola arriba a la izquierda, así no se cruza con el texto. */
+  text-align: center;
 }
 
 .setup-header h1 {
@@ -422,25 +425,166 @@
   width: 100%;
 }
 
+/* Títulos y subtítulos centrados en todas las pantallas; la flecha de
+   volver vive sola, arriba a la izquierda, así no se cruza con el texto. */
 .cards-header {
   text-align: center;
   margin-bottom: var(--sp-6);
 }
 
-/* Header de la sala: la flecha va arriba a la izquierda del título,
-   igual que en el resto de las pantallas */
-.room-header {
-  position: relative;
-  padding-top: var(--sp-1);
+/* ── Pantalla de carga: centrada en la pantalla, con disco + ecualizador ── */
+.cards-view.is-loading {
+  /* La vista ya es flex-column: el bloque crece para centrar el contenido */
+  justify-content: center;
 }
 
-.room-header #btn-leave {
+.cards-loading {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  text-align: center;
+}
+
+/* La flecha sigue arriba a la izquierda, igual que en el resto de pantallas */
+.cards-loading #btn-back {
   position: absolute;
   left: 0;
-  top: var(--sp-1);
-  margin-right: 0;
+  top: 0;
 }
 
+.loading-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+}
+
+.loading-stage .cards-header {
+  margin-bottom: 0;
+}
+
+.loading-stage #loading-status {
+  min-height: 2.4em; /* evita salto de layout cuando cambia el mensaje */
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+}
+
+/* Disco */
+.loading-disc {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #1d1d2e, #0c0c13 70%);
+  border: 1px solid rgba(124, 92, 255, 0.45);
+  box-shadow:
+    0 0 0 7px rgba(124, 92, 255, 0.06),
+    0 14px 44px rgba(124, 92, 255, 0.35);
+}
+
+/* Surcos: sólo ellos giran, la nota queda quieta en el centro */
+.loading-disc-grooves {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.11) 0 1px,
+    transparent 1px 7px
+  );
+  animation: spin 3.6s linear infinite;
+}
+
+.loading-disc-hole {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2b2b40, #14141f);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.loading-disc-note {
+  position: relative;
+  color: var(--color-accent);
+  filter: drop-shadow(0 0 10px rgba(76, 224, 179, 0.6));
+}
+
+/* Ecualizador */
+.loading-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 26px;
+}
+
+.loading-eq i {
+  width: 5px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, var(--color-accent), #7c5cff);
+  animation: eq-bounce 0.9s ease-in-out infinite alternate;
+}
+
+.loading-eq i:nth-child(2) { animation-delay: 0.15s; }
+.loading-eq i:nth-child(3) { animation-delay: 0.3s; }
+.loading-eq i:nth-child(4) { animation-delay: 0.45s; }
+.loading-eq i:nth-child(5) { animation-delay: 0.6s; }
+
+@keyframes eq-bounce {
+  from {
+    height: 7px;
+    opacity: 0.5;
+  }
+  to {
+    height: 26px;
+    opacity: 1;
+  }
+}
+
+/* Barra indeterminada */
+.loading-track {
+  position: relative;
+  width: min(240px, 72%);
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.loading-track span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, transparent, var(--color-accent), #7c5cff, transparent);
+  animation: loading-slide 1.5s ease-in-out infinite;
+}
+
+@keyframes loading-slide {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(330%); }
+}
+
+/* Si terminó en error, la animación se congela en el último estado */
+.cards-loading:has(#loading-status.field-error) .loading-disc-grooves,
+.cards-loading:has(#loading-status.field-error) .loading-eq i,
+.cards-loading:has(#loading-status.field-error) .loading-track span {
+  animation-play-state: paused;
+}
+
+/* Igual que .setup-header: la flecha en su propia línea arriba a la
+   izquierda y el título centrado debajo. */
 .cards-header h1 {
   font-family: var(--font-heading);
   font-weight: 700;
@@ -581,6 +725,21 @@
   box-shadow: var(--shadow-sm);
   width: 100%;
   overflow: hidden;
+}
+
+/* Radio anidado (regla concéntrica): el radio del hijo = radio del padre
+   menos la separación entre ambos, si no los arcos no se siguen y el borde
+   de abajo se ve torcido. Acá: .cards-item (18px) − padding 12px − borde
+   1px = 5px. */
+.cards-item .bingo-card {
+  border-radius: calc(var(--radius-lg) - var(--sp-3) - 1px);
+}
+
+/* Mismo criterio en el preview: el marco tiene 16px de padding, así que el
+   radio interior queda 18 − 16 = 2px (si no, el cartón parece flotar con
+   esquinas más redondas que el marco que lo contiene). */
+.preview-mini-card .bingo-card {
+  border-radius: calc(var(--radius-lg) - var(--sp-4));
 }
 
 .bingo-card:hover {
