@@ -412,11 +412,15 @@
 }
 
 /* CARDS */
+/* La vista no scrollea: el header queda fijo, la lista scrollea en su
+   propio espacio y la barra vive debajo. Así los botones nunca tapan
+   un card (antes la barra sticky lo cortaba a la mitad). */
 .cards-view {
-  padding: var(--sp-6) var(--sp-4);
+  padding: var(--sp-6) var(--sp-4) 0;
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
+  overflow: hidden;
 }
 
 .cards-header {
@@ -452,10 +456,14 @@
 
 /* ── Selección de cards: lista desplegable, la elegida queda marcada ── */
 .cards-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  padding-bottom: var(--sp-3);
+  padding-bottom: var(--sp-4);
 }
 
 .cards-item {
@@ -463,6 +471,9 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
+  /* La lista tiene altura fija (scrollea ella): sin esto los items se
+     encogían para forzar el ajuste y salían aplastados. */
+  flex-shrink: 0;
   transition: border-color var(--transition-base), box-shadow var(--transition-base);
 }
 
@@ -563,16 +574,16 @@
 /* Barra inferior sólida: tapa lo de atrás de forma limpia (el degradado dejaba
    transparentar el texto de la card y se veía feo) */
 .cards-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  margin-top: var(--sp-6);
+  margin-top: var(--sp-4);
   padding: var(--sp-4) 0 calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
   background: var(--color-bg);
   border-top: 1px solid var(--color-border);
+  /* Sombra hacia arriba: disimula el corte del contenido que pasa por detrás */
+  box-shadow: 0 -18px 28px -6px var(--color-bg);
 }
 
 .bingo-card {
@@ -1202,7 +1213,7 @@
   }
 
   .cards-view {
-    padding: var(--sp-4) var(--sp-3);
+    padding: var(--sp-4) var(--sp-3) 0;
   }
 
 
