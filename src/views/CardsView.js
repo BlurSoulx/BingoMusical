@@ -104,6 +104,9 @@ function createStatus(el) {
 async function loadSongsAndGenerate(el, settings, onNavigate) {
   const statusEl = el.querySelector('#loading-status');
   const status = createStatus(el);
+  /* Si el usuario se va mientras carga, el intervalo del disco/eq dejaría
+     de correr: sin esto queda pintando una vista ya destruida. */
+  el._cleanup = () => status.stop();
 
   try {
     status.phase(settings.source === 'playlist' ? 'playlist' : 'custom');

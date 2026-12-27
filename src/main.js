@@ -105,21 +105,23 @@ function renderView() {
       break;
     case 'room':
       view = RoomView(p);
-      if (view._cleanup) currentCleanup = view._cleanup;
       break;
     case 'master-game':
       view = MasterGameView(p);
-      if (view._cleanup) currentCleanup = view._cleanup;
       break;
     case 'player-game':
       view = PlayerGameView(p);
-      if (view._cleanup) currentCleanup = view._cleanup;
       break;
     case 'home':
     default:
       view = HomeView(p);
       break;
   }
+
+  /* Cualquier vista puede declarar `_cleanup`: se ejecuta al navegar fuera
+     (antes solo3 vistas lo tenían en cuenta y el resto dejaba timers y
+     listeners de socket colgados). */
+  currentCleanup = typeof view._cleanup === 'function' ? view._cleanup : null;
 
   app.appendChild(view);
 

@@ -7,14 +7,22 @@ import { songAudioUrl, isYtSong, prepare, ytStatus, whenReady } from '../service
 
 let cleanupFns = [];
 
-export function GameView({ onNavigate }) {
-  cleanupFns.forEach((fn) => fn());
+/* Corre y vacía los cleanups de la instancia anterior (o de esta, al
+   salir). Se llama al crear una GameView nueva y desde `el._cleanup`. */
+function ejecutarCleanups() {
+  const fns = cleanupFns;
   cleanupFns = [];
+  fns.forEach((fn) => { try { fn(); } catch { /* noop */ } });
+}
+
+export function GameView({ onNavigate }) {
+  ejecutarCleanups();
 
   const { currentCard, bingoCards, currentSongIndex, markedSongs, settings, songs, playOrder } = getState();
 
   // true cuando el usuario navegó fuera: evita que arranque un play tardío.
   let disposed = false;
+  let timerVictoria = null;
   cleanupFns.push(() => { disposed = true; });
 
   if (!currentCard && bingoCards.length > 0) {
@@ -82,7 +90,7 @@ export function GameView({ onNavigate }) {
         // Bingo: tachó todas → pantalla de victoria
         if (isMarked && Object.keys(newMarked).length >= allSongs.length) {
           audio.stop();
-          setTimeout(() => onNavigate('result'), 500);
+          timerVictoria = setTimeout(() => onNavigate('result'), 500);
         }
       },
     })
@@ -177,6 +185,14 @@ export function GameView({ onNavigate }) {
     audio.stop();
     onNavigate('home');
   });
+
+  /* Al salir de la vista: parar timers, audio y listeners (el navegador
+     puede navegar fuera sin pasar por los botones de la propia vista). */
+  el._cleanup = () => {
+    if (timerVictoria) clearTimeout(timerVictoria);
+    ejecutarCleanups();
+    audio.stop();
+  };
 
   return el;
 }

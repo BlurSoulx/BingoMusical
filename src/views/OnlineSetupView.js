@@ -155,6 +155,12 @@ export function OnlineSetupView({ onNavigate }) {
 
   watchConnection();
 
+  /* Al salir de la vista: sin esto el listener `connect_error` quedaba
+     vivo y tocaba el DOM de una pantalla ya destruida. */
+  el._cleanup = () => {
+    if (onConnError) getSocket()?.off('connect_error', onConnError);
+  };
+
   retryBtn.addEventListener('click', () => {
     disconnect();
     watchConnection();
