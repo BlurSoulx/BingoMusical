@@ -285,6 +285,78 @@ async function main() {
           desborde === tope ? 'está topeado' : desborde > tope ? 'SE PASA DEL FINAL' : 'no llegó al final'
         }`);
 
+  // 🏁 9b. Victoria: bingo-won se ve en todos y también al reconectar
+  // Sala aparte con 15 canciones (todos los cartones idénticos).
+  const vicHost = await conectar('VicHost');
+  const vic = [];
+  for (let i = 0; i < 3; i++) vic.push(await conectar('Vic ' + i));
+  const vicRe = await conectar('VicRe');
+  const salaVic = await emitCb(vicHost, 'create-room', { playerName: 'VicHost', settings: {} });
+  for (const c of vic) await emitCb(c, 'join-room', { code: salaVic.code, playerName: c.nombre });
+  const ackVicRe = await emitCb(vicRe, 'join-room', { code: salaVic.code, playerName: 'VicRe' });
+  vicRe.token = ackVicRe && ackVicRe.token;
+  await emitCb(vicHost, 'start-game', { songs: catalogo(ROWS * COLS), cardRows: ROWS, cardCols: COLS });
+  await esperar(700);
+
+  // VicRe se va ANTES del bingo: es el caso que antes perdía la victoria.
+  vicRe.disconnect();
+  await esperar(200);
+
+  const gsVic = ultimos(vicHost, 'game-started');
+  const songsVic = gsVic ? gsVic[0].songs : [];
+  const evtCarton = ultimos(vic[0], 'your-card');
+  const cartonVic = evtCarton ? evtCarton[0] : null;
+  // Gana quien complete una LÍNEA, y solo se puede tachar la canción que
+  // suena: hay que avanzar la partida hasta cubrir la fila 0 entera.
+  const fila = cartonVic ? cartonVic.grid[0].map((celda) => celda.id) : [];
+  const colDe = new Map(fila.map((id, col) => [id, col]));
+  let marcadas = 0;
+  let idxActual = 0;
+  const marcarSiCorresponde = () => {
+    const actual = songsVic[idxActual];
+    if (!actual || !colDe.has(actual.id)) return false;
+    emitFire(vic[0], 'mark-cell', { row: 0, col: colDe.get(actual.id) });
+    return true;
+  };
+  if (marcarSiCorresponde()) marcadas++;
+  for (let i = 0; i < songsVic.length && marcadas < fila.length; i++) {
+    const ack = await emitCb(vicHost, 'next-song');
+    if (!ack || typeof ack.currentSongIndex !== 'number' || ack.currentSongIndex === idxActual) break;
+    idxActual = ack.currentSongIndex;
+    await esperar(150);
+    if (marcarSiCorresponde()) marcadas++;
+  }
+  await esperar(500);
+
+
+  const bingoA = vic.filter((c) => !!ultimos(c, 'bingo-won')).length;
+  // ultimos() devuelve el array de args del onAny: [payload].
+  const ganador = vic
+    .map((c) => ultimos(c, 'bingo-won'))
+    .filter((args) => args && args.length > 0)
+    .map((args) => args[0].playerName)[0];
+  const victoriaOk = bingoA === vic.length && ganador === 'Vic 0';
+  nota(
+    'victoria',
+    victoriaOk ? 'OK' : 'FALLA',
+    victoriaOk
+      ? `todos los conectados ven la victoria (${bingoA}/${vic.length}) y el ganador es ${ganador || 'nadie'}`
+      : `bingo-won vino a ${bingoA}/${vic.length} clientes y el ganador fue ${ganador || 'nadie'}`,
+  );
+
+  // Reconectar después del bingo: el sync-game debe reponer la victoria.
+  const vicRe2 = await conectar('VicRe');
+  await emitCb(vicRe2, 'join-room', { code: salaVic.code, playerName: 'VicRe', token: vicRe.token });
+  await esperar(500);
+  const bingoRe = ultimos(vicRe2, 'bingo-won');
+  nota(
+    'victoria',
+    bingoRe ? 'OK' : 'FALLA',
+    bingoRe
+      ? 'el que se reconecta después del bingo recibe bingo-won'
+      : 'bingo-won no llegó al reconectar: esa persona no vería la pantalla de victoria',
+  );
+
   // ── 10. Ráfaga: todos marcan a la vez ───────────────────────────────
   // Sala aparte con exactamente 15 canciones: así TODOS los cartones tienen
   // las mismas y cualquier marca es válida (si no, el servidor la rechaza

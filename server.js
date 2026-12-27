@@ -292,6 +292,9 @@ io.on('connection', (socket) => {
         io.to(socket.id).emit('game-started', { songs: room.songs, currentSongIndex: room.currentSongIndex });
         if (player.card) io.to(socket.id).emit('your-card', player.card);
         io.to(socket.id).emit('your-marks', marcasDe(room, player));
+        if (room.winners.length > 0) {
+          io.to(socket.id).emit('bingo-won', room.winners[room.winners.length - 1]);
+        }
       }
       console.log(`${player.name} reconnected to ${room.code}`);
       return;
@@ -389,6 +392,11 @@ io.on('connection', (socket) => {
     io.to(socket.id).emit('game-started', { songs: room.songs, currentSongIndex: room.currentSongIndex });
     if (player.card) io.to(socket.id).emit('your-card', player.card);
     io.to(socket.id).emit('your-marks', marcasDe(room, player));
+    /* Si la partida ya tiene ganador, el que vuelve no se pierde la
+       pantalla de victoria (el evento bingo-won es de una sola vez). */
+    if (room.winners.length > 0) {
+      io.to(socket.id).emit('bingo-won', room.winners[room.winners.length - 1]);
+    }
   });
   socket.on('next-song', (callback) => {
     const room = rooms.get(socket.roomCode);
