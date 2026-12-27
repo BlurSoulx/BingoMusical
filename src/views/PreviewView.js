@@ -7,7 +7,11 @@ import { icon } from '../components/icons.js';
 
 export function PreviewView({ onNavigate }) {
   const { settings, songs } = getState();
-  const pool = songs.length > 0 ? songs : mockSongs;
+  /* Si todavía no se generó nada, la preview usa el catálogo de ejemplo:
+     hay que marcarlo como muestra para no presentar datos falsos como
+     si fueran las canciones del usuario. */
+  const esMuestra = !songs || songs.length === 0;
+  const pool = esMuestra ? mockSongs : songs;
   const rows = settings.cardRows || 5;
   const cols = settings.cardCols || 3;
   const el = document.createElement('div');
@@ -30,12 +34,13 @@ export function PreviewView({ onNavigate }) {
     <div class="preview-card">
       <div class="preview-title">YOUR MUSIC BINGO</div>
       <div class="preview-tags">
+        ${esMuestra ? '<span class="preview-tag">EJEMPLO</span>' : ''}
         ${settings.genres.map((g) => `<span class="preview-tag">${g}</span>`).join('')}
         ${settings.decades.map((d) => `<span class="preview-tag">${d}</span>`).join('')}
         ${settings.region ? `<span class="preview-tag">${settings.region}</span>` : ''}
       </div>
       <div class="preview-meta">
-        ${settings.cardCount} cartones · ${cols}×${rows} · ${pool.length} canciones disponibles
+        ${esMuestra ? `Muestra de ejemplo · ${pool.length} temas de ejemplo` : `${pool.length} canciones disponibles`} · ${settings.cardCount} cartones · ${cols}×${rows}
       </div>
       <div class="preview-actions">
         <button class="btn btn-secondary btn-lg" id="btn-edit">Editar</button>
