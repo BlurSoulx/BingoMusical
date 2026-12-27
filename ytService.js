@@ -629,15 +629,6 @@ ytRouter.get('/audio/:id', (req, res) => {
   });
 });
 
-// DELETE /api/yt/audio/:id
-ytRouter.delete('/audio/:id', (req, res) => {
-  handle(res, () => {
-    const { id } = req.params;
-    const removed = deleteAudio(id);
-    res.json({ ok: true, removed, id });
-  });
-});
-
 // GET /api/yt/cache
 ytRouter.get('/cache', (req, res) => {
   handle(res, () => {
