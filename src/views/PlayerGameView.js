@@ -1,6 +1,7 @@
 import { getState, setState } from '../state/appState.js';
+import { escapeHtml } from '../utils/escapeHtml.js';
 import { confirmDialog } from '../components/Confirm.js';
-import { onSongChanged, onYourCard, onBingoWon, markCell as sendMark, getSocket, disconnect } from '../services/socketService.js';
+import { onSongChanged, onYourCard, onYourMarks, onBingoWon, onGameStarted, syncGame, markCell as sendMark, getSocket, disconnect } from '../services/socketService.js';
 import { SongCarousel } from '../components/SongCarousel.js';
 import { playMark, playVictory } from '../services/audioEffects.js';
 import { showToast } from '../components/Toast.js';
@@ -43,6 +44,16 @@ export function PlayerGameView({ onNavigate }) {
     const card = onlineCard;
     const marked = onlineMarkedSongs || {};
 
+    /* Sólo se tacha la canción que está sonando (y se puede des-tachar
+       cualquiera ya tachada, para corregir un error). */
+    const sonando = songs[idx];
+    const puedeTachar = (s, yaMarcada) => {
+      if (yaMarcada) return true;
+      if (!sonando || !s) return false;
+      if (sonando.id != null && s.id != null) return sonando.id === s.id;
+      return sonando.title === s.title && (sonando.artist || '') === (s.artist || '');
+    };
+
     el.innerHTML = `
       <div class="player-rotate-container">
         <div class="player-topbar">
@@ -64,6 +75,7 @@ export function PlayerGameView({ onNavigate }) {
         SongCarousel({
           songs: flatSongs,
           marked,
+          canMark: puedeTachar,
           initialIndex: getState().carouselIndex || 0,
           onIndexChange: (i) => setState({ carouselIndex: i }),
           onMarkToggle: (song, isMarked, i) => {
@@ -91,7 +103,7 @@ export function PlayerGameView({ onNavigate }) {
       <div class="winner-screen">
         <div class="winner-icon">${isMe ? '🏆' : '🎉'}</div>
         <h1 class="winner-title">${isMe ? '¡GANASTE!' : '¡BINGO!'}</h1>
-        <p class="winner-name">${winner.playerName}</p>
+        <p class="winner-name">${escapeHtml(winner.playerName)}</p>
         <p class="winner-detail">${winner.type === 'bingo' ? 'Cartón completo' : 'Línea en ' + winner.detail}</p>
         <p class="text-muted" style="margin-top:var(--sp-6);">Esperando al host...</p>
       </div>
@@ -115,6 +127,30 @@ export function PlayerGameView({ onNavigate }) {
   cleanups.push(onBingoWon((winner) => {
     showWinner(winner);
   }));
+
+  /* Al volver de una desconexión el servidor manda las celdas que ya
+     tenías tachadas: sin esto el cartón volvía en blanco. */
+  cleanups.push(onYourMarks((celdas) => {
+    const { onlineCard } = getState();
+    if (!onlineCard || !Array.isArray(celdas)) return;
+    const marcadas = { ...(getState().onlineMarkedSongs || {}) };
+    celdas.forEach(({ row, col }) => {
+      const s = onlineCard.grid && onlineCard.grid[row] && onlineCard.grid[row][col];
+      if (s && s.id != null) marcadas[s.id] = true;
+    });
+    setState({ onlineMarkedSongs: marcadas });
+    render();
+  }));
+
+  /* Si se reconecta a mitad de partida, reponer el estado de la canción. */
+  cleanups.push(onGameStarted(({ songs, currentSongIndex }) => {
+    setState({ onlineSongs: songs, onlineCurrentSongIndex: currentSongIndex });
+    render();
+  }));
+
+  /* Pedir el estado DESPUÉS de suscribirse: si el servidor ya mandó
+     `your-card` antes de que existiera la vista, esto lo repone. */
+  syncGame();
 
   el._cleanup = () => cleanups.forEach((fn) => fn && fn());
 

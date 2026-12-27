@@ -1,4 +1,5 @@
-import { getSocket, onRoomUpdate, startGame, updateRoomSettings, onGameStarted, onNewMaster, disconnect } from '../services/socketService.js';
+import { getSocket, onRoomUpdate, startGame, updateRoomSettings, onGameStarted, syncGame, onNewMaster, disconnect } from '../services/socketService.js';
+import { escapeHtml } from '../utils/escapeHtml.js';
 import { confirmDialog } from '../components/Confirm.js';
 import { icon } from '../components/icons.js';
 import { setState } from '../state/appState.js';
@@ -88,12 +89,12 @@ export function RoomView({ onNavigate, params }) {
       ` : ''}
 
       <section class="setup-section" style="width:100%;max-width:400px;">
-        <h2 class="section-label">Jugadores (${room.players.length})</h2>
+        <h2 class="section-label">Jugadores (${room.players.filter((p) => p.connected !== false).length})</h2>
         <div id="player-list" style="display:flex;flex-direction:column;gap:var(--sp-2);">
           ${room.players.map((p) => `
-            <div style="display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);background:var(--color-surface-raised);border:var(--border-thin);box-shadow:var(--shadow-sm);border-radius:var(--radius-md);">
-              <span style="width:8px;height:8px;border-radius:50%;background:${p.role === 'master' ? 'var(--color-secondary)' : 'var(--color-success)'};flex-shrink:0;"></span>
-              <span style="flex:1;font-weight:600;font-family:var(--font-heading);">${p.name}</span>
+            <div style="display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);background:var(--color-surface-raised);border:var(--border-thin);box-shadow:var(--shadow-sm);border-radius:var(--radius-md);${p.connected === false ? 'opacity:.45;' : ''}">
+              <span style="width:8px;height:8px;border-radius:50%;background:${p.connected === false ? 'var(--color-text-muted, #6b6b7b)' : p.role === 'master' ? 'var(--color-secondary)' : 'var(--color-success)'};flex-shrink:0;"></span>
+              <span style="flex:1;font-weight:600;font-family:var(--font-heading);">${escapeHtml(p.name)}</span>
               ${p.role === 'master' ? '<span style="font-size:var(--text-caption);font-family:var(--font-mono);font-weight:700;color:#000;background:var(--color-secondary);padding:1px 6px;border:var(--border-thin);border-radius:var(--radius-full);">HOST</span>' : ''}
             </div>
           `).join('')}
@@ -295,7 +296,8 @@ export function RoomView({ onNavigate, params }) {
             return;
           }
           msg.textContent = `¡Listo! ${songs.length} canciones. Iniciando partida...`;
-          await startGame(songs, settings.cardRows, settings.cardCols);
+          const rInicio = await startGame(songs, settings.cardRows, settings.cardCols);
+          if (rInicio && rInicio.error) throw new Error(rInicio.error);
         } catch (err) {
           msg.style.display = 'none';
           errEl.textContent = 'Error: ' + err.message;
@@ -368,6 +370,11 @@ export function RoomView({ onNavigate, params }) {
       showToast(`${playerName || 'Otro jugador'} es el nuevo host`);
     }
   }));
+
+  /* Si el host arrancó la partida mientras esta vista se montaba (navigate
+     ya es asincónico con View Transitions), `game-started` se pierde:
+     pedir el estado después de suscribirse lo repone. */
+  syncGame();
 
   el._cleanup = () => cleanups.forEach((fn) => fn());
 

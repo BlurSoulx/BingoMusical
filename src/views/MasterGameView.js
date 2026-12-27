@@ -1,4 +1,5 @@
 import { getState, setState } from '../state/appState.js';
+import { escapeHtml } from '../utils/escapeHtml.js';
 import { confirmDialog } from '../components/Confirm.js';
 import { nextSong, prevSong, onCellMarked, onBingoWon, disconnect } from '../services/socketService.js';
 import * as audio from '../services/audioService.js';
@@ -60,7 +61,7 @@ export function MasterGameView({ onNavigate }) {
           <h3 class="section-label">Marcas de Jugadores</h3>
           ${Object.values(playerMarks).map((m) => `
             <div class="mark-item ${m.marked ? 'mark-add' : 'mark-remove'}">
-              <span>${m.playerName}</span>
+              <span>${escapeHtml(m.playerName)}</span>
               <span class="text-muted">${m.marked ? 'marcó' : 'desmarcó'} (${m.row + 1},${m.col + 1})</span>
             </div>
           `).join('')}
@@ -201,7 +202,7 @@ export function MasterGameView({ onNavigate }) {
       <h3 class="section-label">Marcas de Jugadores</h3>
       ${items.map((m) => `
         <div class="mark-item ${m.marked ? 'mark-add' : 'mark-remove'}">
-          <span>${m.playerName}</span>
+          <span>${escapeHtml(m.playerName)}</span>
           <span class="text-muted">${m.marked ? 'marcó' : 'desmarcó'} (${m.row + 1},${m.col + 1})</span>
         </div>
       `).join('')}
@@ -216,7 +217,7 @@ export function MasterGameView({ onNavigate }) {
       <div class="bingo-popup">
         <div class="winner-icon">🏆</div>
         <h2>¡BINGO!</h2>
-        <p class="winner-name">${winner.playerName}</p>
+        <p class="winner-name">${escapeHtml(winner.playerName)}</p>
         <p class="winner-detail">${winner.type === 'bingo' ? 'Cartón completo' : 'Línea en ' + winner.detail}</p>
         <button class="btn btn-primary btn-lg" id="btn-close-bingo">CONTINUAR</button>
       </div>

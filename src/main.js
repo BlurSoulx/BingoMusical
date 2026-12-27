@@ -29,6 +29,9 @@ const supportsViewTransition =
    o para atrás (la flecha de volver debe entrar en sentido contrario). */
 const navHistory = [];
 
+/* Transición de vista en curso (para saltearla si llega otra antes). */
+let vtActiva = null;
+
 function navigate(view, params) {
   if (currentCleanup) {
     currentCleanup();
@@ -54,9 +57,14 @@ function render(direction = 'forward') {
   }
 
   document.documentElement.classList.toggle('vt-back', direction === 'back');
-  /* Si update() tira error, finished se rechaza: lo absorbemos para que no
-     quede una promesa sin manejar (el DOM ya quedó como pudo). */
-  document.startViewTransition(update).finished.catch(() => {});
+  /* Si ya hay una transición en curso la salteamos: si no, el navegador la
+     cancela sola y tira un AbortError en consola (ruidoso e inútil). */
+  if (vtActiva) { try { vtActiva.skipTransition(); } catch { /* ya terminó */ } }
+  const vt = document.startViewTransition(update);
+  vtActiva = vt;
+  vt.finished
+    .catch(() => {})
+    .finally(() => { if (vtActiva === vt) vtActiva = null; });
 }
 
 function renderView() {
@@ -132,30 +140,34 @@ async function restoreSession() {
   if (!saved || !saved.code || !saved.role) return false;
 
   const s = getSocket();
+  /* El rol puede haber cambiado en el servidor (si el host original se fue y
+     volvió, ya no manda): manda lo que diga la respuesta del join. */
+  let rol = saved.role;
   const onRestoreGameStarted = ({ songs, currentSongIndex }) => {
     setState({
       onlineSongs: songs,
       onlineCurrentSongIndex: currentSongIndex,
-      onlineRole: saved.role,
+      onlineRole: rol,
       onlineRoomCode: saved.code,
       onlineMarkedSongs: {},
     });
-    navigate(saved.role === 'master' ? 'master-game' : 'player-game');
+    navigate(rol === 'master' ? 'master-game' : 'player-game');
   };
   s.once('game-started', onRestoreGameStarted);
 
   try {
-    const res = await joinRoom(saved.code, saved.playerName);
+    const res = await joinRoom(saved.code, saved.playerName, saved.token);
     if (res.error) {
       s.off('game-started', onRestoreGameStarted);
       localStorage.removeItem('bingo-session');
       return false;
     }
+    if (res.role) rol = res.role;
     if (res.room && res.room.state === 'playing') {
       return true;
     }
     s.off('game-started', onRestoreGameStarted);
-    navigate('room', { role: saved.role, code: res.code, room: res.room });
+    navigate('room', { role: rol, code: res.code, room: res.room });
     return true;
   } catch (err) {
     console.warn('Could not restore session:', err);

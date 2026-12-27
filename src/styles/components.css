@@ -1413,6 +1413,13 @@
   touch-action: manipulation;
 }
 
+/* Canción que todavía no sonó: el botón queda bloqueado (sólo se tacha
+   la que está sonando). */
+.carousel-card-mark.is-locked {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
 .carousel-card-mark:hover {
   background: rgba(10, 10, 16, 0.75);
 }

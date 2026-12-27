@@ -13,6 +13,10 @@ export function SongCarousel({
   initialIndex = 0,
   onMarkToggle = null,
   onIndexChange = null,
+  /* (song, yaMarcada) => bool. Si devuelve false, la card no se puede tachar
+     y el botón queda bloqueado. Sirve para que sólo se tache la canción que
+     está sonando. */
+  canMark = null,
 } = {}) {
   const n = songs.length;
   let index = n > 0 ? Math.min(Math.max(initialIndex, 0), n - 1) : 0;
@@ -78,6 +82,10 @@ export function SongCarousel({
         '<svg class="carousel-card-ring" viewBox="0 0 52 52" aria-hidden="true">' +
         '<circle class="carousel-card-ring-fg" cx="26" cy="26" r="23.5"></circle>' +
         '</svg>' + icon('prohibited', { size: 24 });
+      if (canMark && !canMark(song, isMarked)) {
+        markBtn.disabled = true;
+        markBtn.classList.add('is-locked');
+      }
       card.querySelector('.carousel-card-cover').appendChild(markBtn);
 
       track.appendChild(card);
@@ -194,7 +202,9 @@ export function SongCarousel({
     if (!card || !card.classList.contains('is-current')) return;
     const idx = Number(card.dataset.idx);
     const song = songs[idx];
+    if (btn.disabled) return;
     const isMarked = !markedSet[song.id];
+    if (canMark && !canMark(song, isMarked)) return;
     if (isMarked) markedSet[song.id] = true;
     else delete markedSet[song.id];
 

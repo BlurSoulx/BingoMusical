@@ -172,7 +172,7 @@ export function OnlineSetupView({ onNavigate }) {
     try {
       const res = await createRoom(name, {});
       if (res.error) return showError('create-error', res.error);
-      localStorage.setItem('bingo-session', JSON.stringify({ code: res.code, playerName: name, role: 'master' }));
+      localStorage.setItem('bingo-session', JSON.stringify({ code: res.code, playerName: name, role: 'master', token: res.token }));
       onNavigate('room', { role: 'master', code: res.code, room: res.room });
     } catch {
       showError('create-error', 'No se pudo conectar al servidor. Asegurate de que el server esté corriendo.');
@@ -193,7 +193,7 @@ export function OnlineSetupView({ onNavigate }) {
     try {
       const res = await joinRoom(code, name);
       if (res.error) return showError('join-error', res.error);
-      localStorage.setItem('bingo-session', JSON.stringify({ code: res.code, playerName: name, role: 'player' }));
+      localStorage.setItem('bingo-session', JSON.stringify({ code: res.code, playerName: name, role: 'player', token: res.token }));
       onNavigate('room', { role: 'player', code: res.code, room: res.room });
     } catch {
       showError('join-error', 'No se pudo conectar al servidor.');
