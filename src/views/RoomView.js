@@ -339,17 +339,9 @@ export function RoomView({ onNavigate, params }) {
 
     el.querySelector('#btn-share')?.addEventListener('click', async () => {
       const url = `${location.origin}${location.pathname}?room=${code}`;
-      /* En el celular manda el share del sistema; si no hay (o se cancela),
-         copia el link. Si el navegador no deja copiar (contexto no seguro),
-         se muestra el link en el toast para que se pueda anotar. */
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: 'Tachados', text: `Entrá al bingo musical · sala ${code}`, url });
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
-      }
+      /* Copiar y avisar con un toast: sin menú del sistema, que en el
+         celular corta el flujo. Si el navegador no deja copiar (contexto
+         no seguro), se muestra el link en el toast para anotarlo. */
       let copiado = false;
       try {
         await navigator.clipboard.writeText(url);
