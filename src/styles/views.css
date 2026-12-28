@@ -1108,6 +1108,7 @@
 }
 
 .player-rotate-container {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1512,5 +1513,96 @@
 
   .preview-card {
     padding: var(--sp-8);
+  }
+}
+
+/* ── Reacciones entre jugadores: chips efímeros con quien tachó ── */
+.mark-feed {
+  position: absolute;
+  top: calc(var(--sp-4) + 48px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - var(--sp-6));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.mark-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-small);
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  animation: chip-in 220ms ease-out;
+}
+
+.mark-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  flex-shrink: 0;
+}
+
+@keyframes chip-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Estadísticas de la pantalla final ── */
+.stat-list {
+  width: 100%;
+  max-width: 340px;
+  margin: var(--sp-5) auto var(--sp-2);
+  padding: var(--sp-1) var(--sp-4);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: left;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.stat-row:last-child {
+  border-bottom: none;
+}
+
+.stat-row b {
+  color: var(--color-accent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stat-top {
+  font-size: var(--text-caption);
+  margin-top: var(--sp-3);
+}
+
+/* Sin animaciones para quien las pide respetadas */
+@media (prefers-reduced-motion: reduce) {
+  .mark-chip {
+    animation: none;
   }
 }

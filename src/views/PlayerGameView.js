@@ -1,17 +1,19 @@
 import { getState, setState } from '../state/appState.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { confirmDialog } from '../components/Confirm.js';
-import { onSongChanged, onYourCard, onYourMarks, onBingoWon, onGameStarted, syncGame, markCell as sendMark, getSocket, disconnect } from '../services/socketService.js';
+import { onSongChanged, onYourCard, onYourMarks, onBingoWon, onGameStarted, onCellMarked, syncGame, markCell as sendMark, getSocket, disconnect } from '../services/socketService.js';
 import { SongCarousel } from '../components/SongCarousel.js';
 import { playMark, playVictory } from '../services/audioEffects.js';
 import { showToast } from '../components/Toast.js';
 import { icon } from '../components/icons.js';
 import { ConnectionBanner } from '../components/ConnectionBanner.js';
-import { formatElapsed } from '../utils/formatters.js';
+import { formatElapsed, formatReaction } from '../utils/formatters.js';
 
 export function PlayerGameView({ onNavigate }) {
   const cleanups = [];
   let won = false;
+  /* Chips del feed de reacciones: se limpian al salir de la vista. */
+  const feedTimers = new Set();
 
   const el = document.createElement('div');
   el.className = 'view game-view player-game';
@@ -68,6 +70,8 @@ export function PlayerGameView({ onNavigate }) {
           <span class="player-room-code">${onlineRoomCode}</span>
           <span class="player-song-count" aria-live="polite">${idx + 1}/${songs.length}</span>
         </div>
+        <!-- Lo que tachan los otros, de fondo: hace la sala se sienta viva -->
+        <div class="mark-feed" id="mark-feed" aria-live="polite"></div>
         <div class="player-card-wrapper">
           <div id="player-card">${card ? '' : '<p class="text-muted">Esperando cartón...</p>'}</div>
         </div>
@@ -102,6 +106,21 @@ export function PlayerGameView({ onNavigate }) {
     el.querySelector('#btn-exit')?.addEventListener('click', exitGame);
   }
 
+  /* Bloque de estadísticas compartido por las dos pantallas de victoria. */
+  function statsHtml(stats) {
+    const fila = (k, v) => `<div class="stat-row"><span>${k}</span><b>${v}</b></div>`;
+    const top = Array.isArray(stats.top) && stats.top.length
+      ? `<p class="text-muted stat-top">Tacharon más: ${stats.top
+          .map((t) => `${escapeHtml(t.name)} (${t.count})`).join(' · ')}</p>`
+      : '';
+    return `<div class="stat-list">` +
+      fila('Canciones jugadas', stats.songsPlayed) +
+      fila('Marcas de la sala', stats.marks) +
+      fila('Tacharon la que sonaba', stats.marksThisSong) +
+      fila('Reacción promedio', formatReaction(stats.avgReactionMs)) +
+      `</div>` + top;
+  }
+
   function showWinner(winner) {
     won = true;
     playVictory();
@@ -118,6 +137,7 @@ export function PlayerGameView({ onNavigate }) {
         <p class="winner-name">${escapeHtml(winner.playerName)}</p>
         <p class="winner-detail">${winner.type === 'bingo' ? 'Cartón completo' : 'Línea en ' + winner.detail}</p>
         <p class="winner-stats">Tachaste ${tachadas} de ${total}${tiempo}</p>
+        ${winner.stats ? statsHtml(winner.stats) : ''}
         <p class="text-muted" style="margin-top:var(--sp-6);">Esperando al host...</p>
       </div>
     `;
@@ -139,6 +159,25 @@ export function PlayerGameView({ onNavigate }) {
 
   cleanups.push(onBingoWon((winner) => {
     showWinner(winner);
+  }));
+
+  /* Reacción de los otros: un chip efímero con el nombre de quien tachó.
+     Las marcas propias ya se ven en el carrusel, así que no se avisan. */
+  cleanups.push(onCellMarked((data) => {
+    if (!data || !data.marked) return;
+    if (data.playerId === getSocket()?.id) return;
+    const box = el.querySelector('#mark-feed');
+    if (!box) return;
+    const chip = document.createElement('div');
+    chip.className = 'mark-chip';
+    chip.innerHTML = `<span class="mark-chip-dot" aria-hidden="true"></span>${escapeHtml(data.playerName)} tachó una canción`;
+    box.appendChild(chip);
+    while (box.children.length > 3) box.firstChild.remove();
+    const timer = setTimeout(() => {
+      chip.remove();
+      feedTimers.delete(timer);
+    }, 2600);
+    feedTimers.add(timer);
   }));
 
   /* Al volver de una desconexión el servidor manda las celdas que ya
@@ -178,6 +217,8 @@ export function PlayerGameView({ onNavigate }) {
 
   el._cleanup = () => {
     document.title = 'Tachados';
+    feedTimers.forEach((t) => clearTimeout(t));
+    feedTimers.clear();
     cleanups.forEach((fn) => fn && fn());
   };
 

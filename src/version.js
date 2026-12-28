@@ -11,5 +11,6 @@
    YouTube + seguridad · 1.3.0 UX completa · 1.4.0 pulido (banner,
    cuenta regresiva, favicon) · 1.5.0 link de invitación, feedback
    al tachar, cartón en la espera y tests E2E · 1.5.1 versión visible
-   en la home y toast de copiado más corto. */
-export const APP_VERSION = '1.5.1';
+   en la home y toast de copiado más corto · 1.6.0 reacciones en
+   vivo, estadísticas de la partida y avisos de sala. */
+export const APP_VERSION = '1.6.0';

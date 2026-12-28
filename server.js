@@ -218,6 +218,33 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', provider: 'itunes' });
 });
 
+/* Estadísticas de la partida para la pantalla final: cuántas marcas hubo,
+   cuántos tacharon la canción que sonaba y qué tan rápido reaccionó la
+   sala. Todo vive en memoria, igual que la sala. */
+function estadisticasSala(room) {
+  const log = room.markLog || [];
+  const porJugador = {};
+  log.forEach((m) => { porJugador[m.name] = (porJugador[m.name] || 0) + 1; });
+  const top = Object.entries(porJugador)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([name, count]) => ({ name, count }));
+  const reacciones = log
+    .filter((m) => room.songStarts && room.songStarts[m.song] != null)
+    .map((m) => m.t - room.songStarts[m.song])
+    .filter((ms) => ms >= 0 && ms < 10 * 60 * 1000);
+  const avgReactionMs = reacciones.length
+    ? Math.round(reacciones.reduce((a, b) => a + b, 0) / reacciones.length)
+    : 0;
+  return {
+    songsPlayed: (room.currentSongIndex || 0) + 1,
+    marks: log.length,
+    marksThisSong: log.filter((m) => m.song === room.currentSongIndex).length,
+    avgReactionMs,
+    top,
+  };
+}
+
 io.on('connection', (socket) => {
   console.log(`Connected: ${socket.id}`);
 
@@ -243,6 +270,9 @@ io.on('connection', (socket) => {
       markedSongs: {},
       state: 'waiting',
       winners: [],
+      /* Para las estadísticas de la pantalla final. */
+      markLog: [],
+      songStarts: {},
     };
     rooms.set(code, room);
     socket.join(code);
@@ -259,9 +289,9 @@ io.on('connection', (socket) => {
     }
     const nombre = sanitizarNombre(playerName);
     const room = rooms.get((code || '').toUpperCase());
-    if (!room) return ack({ error: 'Sala no encontrada' });
+    if (!room) return ack({ error: 'Esa sala no existe: revisá el código o pedile uno nuevo al host' });
     const vivos = room.players.filter((p) => p.connected !== false);
-    if (vivos.length >= 20) return ack({ error: 'Sala llena' });
+    if (vivos.length >= 20) return ack({ error: 'Sala llena (hasta 20 jugadores): probá de nuevo en un rato' });
 
     // 1) Con token: recupera el asiento aunque la partida ya haya empezado.
     let player = token ? room.players.find((p) => p.token === token) : null;
@@ -300,7 +330,7 @@ io.on('connection', (socket) => {
       return;
     }
 
-    if (room.state === 'playing') return ack({ error: 'La partida ya comenzó' });
+    if (room.state === 'playing') return ack({ error: 'La partida ya empezó: esperá a que el host reinicie para poder entrar' });
     const nuevo = {
       id: socket.id,
       token: randomUUID(),
@@ -359,6 +389,8 @@ io.on('connection', (socket) => {
     room.currentSongIndex = 0;
     room.markedSongs = {};
     room.winners = [];
+    room.markLog = [];
+    room.songStarts = { 0: Date.now() };
     const r = parseInt(cardRows, 10);
     const c = parseInt(cardCols, 10);
     const rows = Number.isFinite(r) && r >= 2 && r <= 8 ? r : 5;
@@ -401,6 +433,8 @@ io.on('connection', (socket) => {
     room.currentSongIndex = 0;
     room.markedSongs = {};
     room.winners = [];
+    room.markLog = [];
+    room.songStarts = { 0: Date.now() };
 
     const pool = room.catalog && room.catalog.length > 0 ? room.catalog : room.songs;
     const rows = room.cardRows || 5;
@@ -451,6 +485,8 @@ io.on('connection', (socket) => {
     const room = rooms.get(socket.roomCode);
     if (!room || socket.id !== room.masterId) return ack({ error: 'Solo el host puede avanzar' });
     if (room.currentSongIndex < room.songs.length - 1) room.currentSongIndex++; // tope: no se pasa del final
+    if (!room.songStarts) room.songStarts = {};
+    room.songStarts[room.currentSongIndex] = Date.now();
     io.to(room.code).emit('song-changed', { currentSongIndex: room.currentSongIndex });
     ack({ currentSongIndex: room.currentSongIndex });
   });
@@ -460,6 +496,8 @@ io.on('connection', (socket) => {
     const room = rooms.get(socket.roomCode);
     if (!room || socket.id !== room.masterId) return ack({ error: 'Solo el host puede retroceder' });
     if (room.currentSongIndex > 0) room.currentSongIndex--;
+    if (!room.songStarts) room.songStarts = {};
+    room.songStarts[room.currentSongIndex] = Date.now();
     io.to(room.code).emit('song-changed', { currentSongIndex: room.currentSongIndex });
     ack({ currentSongIndex: room.currentSongIndex });
   });
@@ -489,6 +527,12 @@ io.on('connection', (socket) => {
     }
 
     const marked = !!room.markedSongs[key];
+    if (marked) {
+      if (!room.markLog) room.markLog = [];
+      if (room.markLog.length < 5000) {
+        room.markLog.push({ name: player.name || 'Jugador', song: room.currentSongIndex, t: Date.now() });
+      }
+    }
     io.to(room.code).emit('cell-marked', {
       playerId: socket.id,
       playerName: player.name || 'Jugador',
@@ -508,6 +552,8 @@ io.on('connection', (socket) => {
       if (result && !yaGano) {
         const winner = { playerId: socket.id, uid: player.token, playerName: player.name, type: result.type, detail: result.detail };
         room.winners.push(winner);
+        /* El payload viaja con stats: cada pantalla final las pinta. */
+        winner.stats = estadisticasSala(room);
         io.to(room.code).emit('bingo-won', winner);
         console.log(`BINGO! ${player.name} - ${result.type} (${result.detail}) in ${room.code}`);
       }

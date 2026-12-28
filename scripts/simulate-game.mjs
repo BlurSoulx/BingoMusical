@@ -336,6 +336,23 @@ async function main() {
     .filter((args) => args && args.length > 0)
     .map((args) => args[0].playerName)[0];
   const victoriaOk = bingoA === vic.length && ganador === 'Vic 0';
+
+  // Las estadísticas viajan DENTRO del bingo-won: si no, la pantalla
+  // final se queda sin números y nadie se da cuenta hasta jugarla.
+  const payloadVic = vic.map((c) => ultimos(c, 'bingo-won')).find((a) => a && a.length > 0);
+  const stats = payloadVic ? payloadVic[0].stats : null;
+  const statsOk = !!stats
+    && Number.isFinite(stats.songsPlayed) && stats.songsPlayed > 0
+    && Number.isFinite(stats.marks) && stats.marks >= marcadas
+    && Number.isFinite(stats.avgReactionMs) && stats.avgReactionMs > 0
+    && Array.isArray(stats.top) && stats.top.length > 0;
+  nota(
+    'victoria',
+    statsOk ? 'OK' : 'FALLA',
+    statsOk
+      ? `el payload trae stats: ${stats.marks} marcas, top ${stats.top.length} jugador${stats.top.length > 1 ? 'es' : ''}, reacción promedio ${Math.round(stats.avgReactionMs / 100) / 10}s`
+      : `bingo-won vino SIN stats: ${JSON.stringify(stats)}`,
+  );
   nota(
     'victoria',
     victoriaOk ? 'OK' : 'FALLA',

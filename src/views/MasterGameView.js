@@ -8,7 +8,7 @@ import { showToast } from '../components/Toast.js';
 import { icon } from '../components/icons.js';
 import { ConnectionBanner } from '../components/ConnectionBanner.js';
 import { songAudioUrl, isYtSong, prepare, ytStatus, whenReady } from '../services/ytClient.js';
-import { formatElapsed } from '../utils/formatters.js';
+import { formatElapsed, formatReaction } from '../utils/formatters.js';
 
 export function MasterGameView({ onNavigate }) {
   const cleanups = [];
@@ -290,6 +290,21 @@ export function MasterGameView({ onNavigate }) {
     `;
   }));
 
+  /* Estadísticas de la partida (las manda el servidor con la victoria). */
+  function statsHtml(stats) {
+    const fila = (k, v) => `<div class="stat-row"><span>${k}</span><b>${v}</b></div>`;
+    const top = Array.isArray(stats.top) && stats.top.length
+      ? `<p class="text-muted stat-top">Tacharon más: ${stats.top
+          .map((t) => `${escapeHtml(t.name)} (${t.count})`).join(' · ')}</p>`
+      : '';
+    return `<div class="stat-list">` +
+      fila('Canciones jugadas', stats.songsPlayed) +
+      fila('Marcas de la sala', stats.marks) +
+      fila('Tacharon la que sonaba', stats.marksThisSong) +
+      fila('Reacción promedio', formatReaction(stats.avgReactionMs)) +
+      `</div>` + top;
+  }
+
   cleanups.push(onBingoWon((winner) => {
     playVictory();
     const overlay = document.createElement('div');
@@ -301,6 +316,7 @@ export function MasterGameView({ onNavigate }) {
         <p class="winner-name">${escapeHtml(winner.playerName)}</p>
         <p class="winner-detail">${winner.type === 'bingo' ? 'Cartón completo' : 'Línea en ' + winner.detail}</p>
         ${getState().onlineStartedAt ? `<p class="text-muted">Partida de ${formatElapsed(Date.now() - getState().onlineStartedAt)}</p>` : ''}
+        ${winner.stats ? statsHtml(winner.stats) : ''}
         <div class="bingo-actions">
           <button class="btn btn-primary btn-lg" id="btn-restart-bingo">JUGAR OTRA VEZ</button>
           <button class="btn btn-ghost btn-lg" id="btn-close-bingo">CONTINUAR</button>

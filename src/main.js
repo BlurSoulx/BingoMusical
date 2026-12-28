@@ -12,6 +12,7 @@ import { RoomView } from './views/RoomView.js';
 import { MasterGameView } from './views/MasterGameView.js';
 import { PlayerGameView } from './views/PlayerGameView.js';
 import { joinRoom, onGameStarted, getSocket } from './services/socketService.js';
+import { showToast } from './components/Toast.js';
 
 const app = document.getElementById('app');
 let currentCleanup = null;
@@ -162,6 +163,10 @@ async function restoreSession() {
     if (res.error) {
       s.off('game-started', onRestoreGameStarted);
       localStorage.removeItem('bingo-session');
+      /* La sesión guardada apuntaba a una sala que ya no existe (Render se
+         reinicia y las salas viven solo en memoria): sin este aviso el
+         usuario volvía a la home sin saber qué pasó. */
+      showToast(res.error, 'error');
       return false;
     }
     if (res.role) rol = res.role;
