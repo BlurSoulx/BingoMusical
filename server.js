@@ -445,19 +445,23 @@ io.on('connection', (socket) => {
     }
   });
   socket.on('next-song', (callback) => {
+    /* El ack SIEMPRE se contesta: si no, la promesa del cliente queda
+       colgada para siempre (le pasaba a cualquier no-host). */
+    const ack = typeof callback === 'function' ? callback : () => {};
     const room = rooms.get(socket.roomCode);
-    if (!room || socket.id !== room.masterId) return;
+    if (!room || socket.id !== room.masterId) return ack({ error: 'Solo el host puede avanzar' });
     if (room.currentSongIndex < room.songs.length - 1) room.currentSongIndex++; // tope: no se pasa del final
     io.to(room.code).emit('song-changed', { currentSongIndex: room.currentSongIndex });
-    if (callback) callback({ currentSongIndex: room.currentSongIndex });
+    ack({ currentSongIndex: room.currentSongIndex });
   });
 
   socket.on('prev-song', (callback) => {
+    const ack = typeof callback === 'function' ? callback : () => {};
     const room = rooms.get(socket.roomCode);
-    if (!room || socket.id !== room.masterId) return;
+    if (!room || socket.id !== room.masterId) return ack({ error: 'Solo el host puede retroceder' });
     if (room.currentSongIndex > 0) room.currentSongIndex--;
     io.to(room.code).emit('song-changed', { currentSongIndex: room.currentSongIndex });
-    if (callback) callback({ currentSongIndex: room.currentSongIndex });
+    ack({ currentSongIndex: room.currentSongIndex });
   });
 
   socket.on('mark-cell', ({ row, col }) => {
