@@ -352,6 +352,9 @@ io.on('connection', (socket) => {
       }));
     if (catalogo.length === 0) return ack({ error: 'No hay canciones válidas para empezar' });
     const catalog = shuffle(catalogo);
+    /* Se guarda el catálogo ORIGINAL: sirve para repartir cartones nuevos
+       al repetir la partida (room.songs es solo la unión de los cartones). */
+    room.catalog = catalog;
     room.state = 'playing';
     room.currentSongIndex = 0;
     room.markedSongs = {};
@@ -379,6 +382,49 @@ io.on('connection', (socket) => {
     });
     if (callback) callback({ ok: true });
     console.log(`Game started in ${room.code} with ${room.songs.length} songs`);
+  });
+
+  /* Repetir la partida con la MISMA sala y el mismo catálogo: cartones
+     nuevos, índice en 0 y marcas limpias. Sin esto el host tenía que crear
+     otra sala y volver a repartir el código a todo el mundo. */
+  socket.on('restart-game', (callback) => {
+    const ack = typeof callback === 'function' ? callback : () => {};
+    if (!pasoLimite(socket, 'empezar', 60_000, 10)) {
+      return ack({ error: 'Demasiados intentos: esperá un momento' });
+    }
+    const room = rooms.get(socket.roomCode);
+    if (!room || socket.id !== room.masterId) return ack({ error: 'Solo el host puede reiniciar' });
+    if (room.state !== 'playing' || !room.songs || room.songs.length === 0) {
+      return ack({ error: 'No hay partida activa para repetir' });
+    }
+
+    room.currentSongIndex = 0;
+    room.markedSongs = {};
+    room.winners = [];
+
+    const pool = room.catalog && room.catalog.length > 0 ? room.catalog : room.songs;
+    const rows = room.cardRows || 5;
+    const cols = room.cardCols || 3;
+    const players = room.players.filter((p) => p.role !== 'master');
+    const cards = dealCards(pool, players.length, rows, cols);
+    players.forEach((p, i) => { p.card = cards[i] || null; });
+
+    // Como al inicio: se reproduce solo la unión de los cartones nuevos.
+    const union = unionOfCards(cards);
+    if (union.length > 0) room.songs = shuffle(union);
+
+    io.to(room.code).emit('game-started', {
+      songs: room.songs,
+      currentSongIndex: 0,
+      restarted: true,
+    });
+    room.players.forEach((p) => {
+      if (p.role === 'master') return;
+      if (p.card) io.to(p.id).emit('your-card', p.card);
+      io.to(p.id).emit('your-marks', []);
+    });
+    ack({ ok: true });
+    console.log(`Game restarted in ${room.code} with ${room.songs.length} songs`);
   });
 
   /* El cliente pide el estado cuando monta la vista de juego: así no se

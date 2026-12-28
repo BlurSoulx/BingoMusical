@@ -357,6 +357,39 @@ async function main() {
       : 'bingo-won no llegó al reconectar: esa persona no vería la pantalla de victoria',
   );
 
+  // 🔁 9c. El host repite la partida: índice 0, cartones nuevos y sin ganador.
+  const antesSync = cuenta(vic[1], 'bingo-won');
+  const ackReinit = await emitCb(vicHost, 'restart-game');
+  await esperar(700);
+  const argsReinit = ultimos(vicHost, 'game-started');
+  const argsCarton = ultimos(vic[1], 'your-card');
+  const argsMarcas = ultimos(vic[1], 'your-marks');
+  const idxReinit = argsReinit ? argsReinit[0].currentSongIndex : -1;
+  const flagReinit = argsReinit ? argsReinit[0].restarted === true : false;
+  const cartonNuevo = !!(argsCarton && argsCarton[0]);
+  const marcasVacias = !!(argsMarcas && Array.isArray(argsMarcas[0]) && argsMarcas[0].length === 0);
+  const reinicioOk = ackReinit && !ackReinit.error && idxReinit === 0 && flagReinit && cartonNuevo && marcasVacias;
+  nota(
+    'reinicio',
+    reinicioOk ? 'OK' : 'FALLA',
+    reinicioOk
+      ? 'restart-game: índice en 0, restarted=true, cartón nuevo y marcas vacías'
+      : `restart-game mal: ack=${JSON.stringify(ackReinit)} idx=${idxReinit} restarted=${flagReinit} cartón=${cartonNuevo} marcas=${marcasVacias}`,
+  );
+
+  // Si sigue habiendo ganador viejo, sync-game le volvería a mandar el
+  // bingo-won y el jugador se quedaría en la pantalla de victoria.
+  emitFire(vic[1], 'sync-game'); // sync-game no tiene ack
+  await esperar(500);
+  const despuesSync = cuenta(vic[1], 'bingo-won');
+  nota(
+    'reinicio',
+    despuesSync === antesSync ? 'OK' : 'FALLA',
+    despuesSync === antesSync
+      ? 'tras reiniciar, sync-game ya no reenvía el ganador viejo'
+      : `sync-game reenvió bingo-won otra vez (${antesSync} → ${despuesSync})`,
+  );
+
   // ── 10. Ráfaga: todos marcan a la vez ───────────────────────────────
   // Sala aparte con exactamente 15 canciones: así TODOS los cartones tienen
   // las mismas y cualquier marca es válida (si no, el servidor la rechaza
