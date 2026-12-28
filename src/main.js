@@ -179,6 +179,24 @@ async function restoreSession() {
 }
 
 async function init() {
+  /* Link de invitación (?room=XXXX): abrir directo en "unirse con código"
+     y limpiar la URL para que no se repita en cada navegación. */
+  let invite = null;
+  try {
+    const v = (new URLSearchParams(location.search).get('room') || '')
+      .toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    if (v.length === 4) {
+      invite = v;
+      history.replaceState(null, '', location.pathname);
+    }
+  } catch { /* sin URL */ }
+  if (invite) {
+    let haySesion = false;
+    try { haySesion = !!localStorage.getItem('bingo-session'); } catch { /* sin storage */ }
+    /* Si ya hay una sesión guardada, manda restoreSession igual. */
+    if (!haySesion) setState({ currentView: 'online', _viewParams: { invite } });
+  }
+
   render(); /* primer pintado: con el fade de siempre, sin transición */
   /* Recién acá se habilita: así la primera pantalla sí usa el fade de
      .view y las siguientes usan la transición de vista. */

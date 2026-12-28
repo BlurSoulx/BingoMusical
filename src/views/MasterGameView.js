@@ -13,6 +13,18 @@ import { formatElapsed } from '../utils/formatters.js';
 export function MasterGameView({ onNavigate }) {
   const cleanups = [];
   const playerMarks = {};
+  /* Cuántos tacharon LA canción que está sonando: se limpia al avanzar. */
+  let marksThisSong = new Set();
+
+  function updateMarksCount() {
+    const n = marksThisSong.size;
+    const node = el.querySelector('#marks-count');
+    if (!node) return;
+    node.hidden = n === 0;
+    node.textContent = n === 1
+      ? '1 jugador tachó esta canción'
+      : `${n} jugadores tacharon esta canción`;
+  }
   // Cambia en cada render: cancela los callbacks tardíos de una vista vieja.
   let renderToken = 0;
   let disposed = false;
@@ -133,6 +145,7 @@ export function MasterGameView({ onNavigate }) {
         <div class="game-progress">
           <span aria-live="polite">Canción ${idx + 1} / ${songs.length}</span>
         </div>
+        <p class="marks-count" id="marks-count" aria-live="polite" hidden></p>
         <button class="btn btn-ghost btn-sm" id="btn-exit" style="margin-top:var(--sp-3);font-size:var(--text-caption);">Salir</button>
       </div>
       ${marksHtml}
@@ -190,7 +203,9 @@ export function MasterGameView({ onNavigate }) {
       }
 
       const onEnded = () => {
+        marksThisSong.clear();
         nextSong().then((res) => {
+          if (res && res.error) return;
           setState({ onlineCurrentSongIndex: res.currentSongIndex });
           audio.stop();
           render();
@@ -213,7 +228,9 @@ export function MasterGameView({ onNavigate }) {
 
     el.querySelector('#btn-prev').addEventListener('click', async () => {
       audio.stop();
+      marksThisSong.clear();
       const res = await prevSong();
+      if (res && res.error) { showToast(res.error, 'error'); return; }
       setState({ onlineCurrentSongIndex: res.currentSongIndex });
       showToast(`Canción ${res.currentSongIndex + 1} de ${songs.length}`);
       render();
@@ -221,7 +238,9 @@ export function MasterGameView({ onNavigate }) {
 
     el.querySelector('#btn-next').addEventListener('click', async () => {
       audio.stop();
+      marksThisSong.clear();
       const res = await nextSong();
+      if (res && res.error) { showToast(res.error, 'error'); return; }
       setState({ onlineCurrentSongIndex: res.currentSongIndex });
       showToast(`Canción ${res.currentSongIndex + 1} de ${songs.length}`);
       render();
@@ -238,6 +257,7 @@ export function MasterGameView({ onNavigate }) {
     if (!getState().onlineStartedAt) setState({ onlineStartedAt: Date.now() });
     if (!restarted) return;
     Object.keys(playerMarks).forEach((k) => delete playerMarks[k]);
+    marksThisSong.clear();
     document.querySelectorAll('.bingo-overlay').forEach((o) => o.remove());
     audio.stop();
     inicioBloqueado = true;
@@ -248,6 +268,9 @@ export function MasterGameView({ onNavigate }) {
 
   cleanups.push(onCellMarked((data) => {
     playerMarks[`${data.playerId}-${data.row}-${data.col}`] = data;
+    if (data.marked) marksThisSong.add(data.playerId);
+    else marksThisSong.delete(data.playerId);
+    updateMarksCount();
     let marksSection = el.querySelector('.master-marks');
     if (!marksSection) {
       // Primera marca: crear la sección si no existía

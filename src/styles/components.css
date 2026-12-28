@@ -1616,3 +1616,29 @@
   letter-spacing: 0.06em;
   color: var(--color-secondary);
 }
+
+/* Cuántos tacharon la canción que suena (vista del host) */
+.marks-count {
+  margin-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-accent);
+}
+
+.marks-count[hidden] {
+  display: none;
+}
+
+/* Cartón de vista previa en la sala: sólo se mira, no se toca */
+.preview-card {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--sp-3);
+}
+
+.preview-card .bingo-cell {
+  pointer-events: none;
+  cursor: default;
+}

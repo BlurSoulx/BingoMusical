@@ -25,6 +25,9 @@ export function playVictory() {
 }
 
 export function playMark() {
+  /* Vibración corta: en el celular se siente el tachado aunque la
+     música tapa el ding (se ignora si el navegador no la soporta). */
+  try { if (navigator.vibrate) navigator.vibrate(30); } catch { /* sin vibración */ }
   try {
     const ctx = getCtx();
     const osc = ctx.createOscillator();

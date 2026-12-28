@@ -4,7 +4,9 @@ import { confirmDialog } from '../components/Confirm.js';
 import { icon } from '../components/icons.js';
 import { setState } from '../state/appState.js';
 import { buildCatalog } from '../services/spotifyService.js';
-import { genres, decades, presets, popularityLevels } from '../data/mockSongs.js';
+import { genres, decades, presets, popularityLevels, mockSongs } from '../data/mockSongs.js';
+import { dealCards } from '../utils/bingoGenerator.js';
+import { BingoCard } from '../components/BingoCard.js';
 import { Dropdown } from '../components/Dropdown.js';
 import { showToast } from '../components/Toast.js';
 
@@ -41,6 +43,10 @@ export function RoomView({ onNavigate, params }) {
   const cleanups = [];
   const knownIds = new Set((initialRoom.players || []).map((p) => p.id));
   let starting = false;
+  /* Cartón de vista previa para el que espera: se genera una sola vez
+     (no en cada render, si no cambiaría cada vez que alguien se une). */
+  let previewCard = null;
+  let previewKey = '';
 
   function syncSettings() {
     updateRoomSettings({
@@ -78,6 +84,7 @@ export function RoomView({ onNavigate, params }) {
         <h1>SALA</h1>
         <div style="font-family:var(--font-display);font-size:clamp(2rem,6vw,4rem);font-weight:900;letter-spacing:0.15em;color:var(--color-accent);margin:var(--sp-4) 0;">${code}</div>
         <p class="text-secondary">Compartí este código con los jugadores</p>
+        ${isMaster ? `<button class="btn btn-secondary btn-sm" id="btn-share" style="margin-top:var(--sp-3);">COMPARTIR LINK</button>` : ''}
       </div>
 
       ${isMaster ? `
@@ -179,6 +186,12 @@ export function RoomView({ onNavigate, params }) {
           <p class="text-muted">El host está configurando la partida…</p>
         </section>
         `}
+        <section class="setup-section" style="width:100%;max-width:400px;">
+          <h2 class="section-label">Tu cartón</h2>
+          <div id="preview-card" class="preview-card"></div>
+          <p class="field-help" style="text-align:center;">Vista previa · el cartón real se reparte cuando el host arranca.</p>
+        </section>
+
         <section class="setup-section" style="text-align:center;margin-top:var(--sp-6);">
           <p class="text-muted">Esperando que el host inicie la partida...</p>
           <div style="margin-top:var(--sp-4);width:40px;height:40px;border:3px solid var(--color-border);border-top-color:var(--color-primary);border-radius:50%;animation:spin 1s linear infinite;margin:var(--sp-4) auto 0;"></div>
@@ -186,6 +199,19 @@ export function RoomView({ onNavigate, params }) {
       `}
 
     `;
+
+    const previewBox = el.querySelector('#preview-card');
+    if (previewBox) {
+      const cfg = room.settings || settings;
+      const rows = Number(cfg.cardRows) || 5;
+      const cols = Number(cfg.cardCols) || 3;
+      const key = `${rows}x${cols}`;
+      if (!previewCard || previewKey !== key) {
+        previewCard = dealCards(mockSongs, 1, rows, cols)[0] || null;
+        previewKey = key;
+      }
+      if (previewCard) previewBox.appendChild(BingoCard(previewCard, { label: 'VISTA PREVIA' }));
+    }
 
     if (isMaster) {
       el.querySelectorAll('.tab').forEach((btn) => {
@@ -310,6 +336,39 @@ export function RoomView({ onNavigate, params }) {
         }
       });
     }
+
+    el.querySelector('#btn-share')?.addEventListener('click', async () => {
+      const url = `${location.origin}${location.pathname}?room=${code}`;
+      /* En el celular manda el share del sistema; si no hay (o se cancela),
+         copia el link. Si el navegador no deja copiar (contexto no seguro),
+         se muestra el link en el toast para que se pueda anotar. */
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Tachados', text: `Entrá al bingo musical · sala ${code}`, url });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      let copiado = false;
+      try {
+        await navigator.clipboard.writeText(url);
+        copiado = true;
+      } catch {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          copiado = document.execCommand('copy');
+          ta.remove();
+        } catch { /* sin portapapeles */ }
+      }
+      showToast(copiado ? 'Link copiado · pegalo donde quieras' : url, copiado ? 'success' : 'error');
+    });
 
     el.querySelector('#btn-leave').addEventListener('click', async () => {
       const ok = await confirmDialog({

@@ -1,7 +1,7 @@
 import { createRoom, joinRoom, getSocket, disconnect } from '../services/socketService.js';
 import { icon } from '../components/icons.js';
 
-export function OnlineSetupView({ onNavigate }) {
+export function OnlineSetupView({ onNavigate, params }) {
   const el = document.createElement('div');
   el.className = 'view setup-view online-view';
 
@@ -70,6 +70,18 @@ export function OnlineSetupView({ onNavigate }) {
   const nameInput = el.querySelector('#player-name');
   const codeInput = el.querySelector('#room-code');
 
+  // Nombre guardado: no hay que volver a escribirlo en cada partida.
+  try {
+    const guardado = localStorage.getItem('bingo-player-name');
+    if (guardado && !nameInput.value) nameInput.value = guardado;
+  } catch { /* sin storage */ }
+
+  // Vino por link de invitación (?room=XXXX): precargar el código.
+  if (params && params.invite) {
+    codeInput.value = params.invite;
+    params.invite = null;
+  }
+
   const errOf = (id) => el.querySelector('#' + id);
   function showError(id, msg) {
     const node = errOf(id);
@@ -93,8 +105,16 @@ export function OnlineSetupView({ onNavigate }) {
       return null;
     }
     errOf('name-error').hidden = true;
+    try { localStorage.setItem('bingo-player-name', name); } catch { /* sin storage */ }
     return name;
   }
+
+  /* Guardar apenas se termina de escribir: así, si cierran la pestaña
+     sin crear la sala, el nombre ya quedó. */
+  nameInput.addEventListener('change', () => {
+    const v = nameInput.value.trim();
+    if (v) { try { localStorage.setItem('bingo-player-name', v); } catch { /* sin storage */ } }
+  });
 
   nameInput.addEventListener('input', () => {
     if (nameInput.value.trim()) errOf('name-error').hidden = true;
