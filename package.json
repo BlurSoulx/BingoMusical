@@ -4,6 +4,7 @@
   "version": "0.2.0",
   "type": "module",
   "scripts": {
+    "test:e2e": "playwright test",
     "dev": "concurrently \"node server.js\" \"vite\" --names server,client --prefix-colors magenta,cyan",
     "dev:server": "node server.js",
     "dev:client": "vite",
@@ -22,6 +23,7 @@
     "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "concurrently": "^10.0.5",
     "vite": "^8.3.0"
   }
