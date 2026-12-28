@@ -1,5 +1,3 @@
-const listeners = new Map();
-
 const state = {
   currentView: 'home',
   settings: {
@@ -29,7 +27,6 @@ const state = {
   currentSongIndex: 0,
   carouselIndex: 0,
   markedSongs: {},
-  playedSongs: new Set(),
   isLoading: false,
   loadingMessage: '',
   onlineSongs: [],
@@ -38,6 +35,12 @@ const state = {
   onlineRoomCode: null,
   onlineCard: null,
   onlineMarkedSongs: {},
+  /* Momento en que empezó la partida actual (para el tiempo en la
+     pantalla de victoria). 0 = todavía no arrancó. */
+  onlineStartedAt: 0,
+  /* El host recién pidió empezar: MasterGameView lo consume para
+     mostrar la cuenta regresiva en vez de arrancar sola. */
+  masterPendingStart: false,
 };
 
 export function getState() {
@@ -46,36 +49,9 @@ export function getState() {
 
 export function setState(partial) {
   Object.assign(state, partial);
-  notify();
 }
 
 export function updateSettings(partial) {
   Object.assign(state.settings, partial);
-  notify();
 }
 
-export function markSongPlayed(songId) {
-  state.playedSongs.add(songId);
-}
-
-export function isSongPlayed(songId) {
-  return state.playedSongs.has(songId);
-}
-
-export function resetPlayedSongs() {
-  state.playedSongs = new Set();
-}
-
-export function subscribe(key, callback) {
-  if (!listeners.has(key)) {
-    listeners.set(key, new Set());
-  }
-  listeners.get(key).add(callback);
-  return () => listeners.get(key).delete(callback);
-}
-
-function notify() {
-  listeners.forEach((callbacks) => {
-    callbacks.forEach((cb) => cb(state));
-  });
-}

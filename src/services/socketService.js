@@ -82,6 +82,13 @@ export async function startGame(songs, cardRows = 5, cardCols = 3) {
   });
 }
 
+/* Repetir la partida: mismo catálogo, cartones nuevos, índice en 0. */
+export function restartGame() {
+  return new Promise((resolve) => {
+    getSocket().emit('restart-game', resolve);
+  });
+}
+
 export async function updateRoomSettings(settings) {
   await ensureConnected();
   return new Promise((resolve) => {
@@ -149,4 +156,15 @@ export function onBingoWon(cb) {
 export function onNewMaster(cb) {
   getSocket().on('new-master', cb);
   return () => getSocket().off('new-master', cb);
+}
+/* Estado del enlace: sirve para avisar en pantalla si se cortó el wifi.
+   El `reason` permite ignorar la desconexión manual al salir de la sala. */
+export function onDisconnect(cb) {
+  getSocket().on('disconnect', cb);
+  return () => getSocket().off('disconnect', cb);
+}
+
+export function onConnect(cb) {
+  getSocket().on('connect', cb);
+  return () => getSocket().off('connect', cb);
 }

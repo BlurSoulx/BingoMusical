@@ -1,4 +1,4 @@
-import { genres, decades, regions, presets, popularityLevels } from '../data/mockSongs.js';
+import { genres, decades, presets } from '../data/mockSongs.js';
 import { Dropdown } from '../components/Dropdown.js';
 import { Switch } from '../components/Switch.js';
 import { icon } from '../components/icons.js';
@@ -45,6 +45,11 @@ export function SetupView({ onNavigate }) {
 
     <div class="tab-panel" data-panel="custom">
 
+    <!-- Región y Popularidad no se muestran: solo filtran el catálogo de
+         ejemplo (mockSongs); con playlist de YouTube o búsqueda real no
+         tienen efecto. Prometer un filtro que no hace nada es peor que
+         no tenerlo. -->
+
     <section class="setup-section">
       <h2 class="section-label">Tipo de Bingo</h2>
       <div class="preset-grid" id="presets"></div>
@@ -60,10 +65,6 @@ export function SetupView({ onNavigate }) {
       <div id="decades"></div>
     </section>
 
-    <section class="setup-section">
-      <h2 class="section-label">Región</h2>
-      <div id="regions"></div>
-    </section>
 
     <section class="setup-section">
       <h2 class="section-label">Tamaño del Cartón</h2>
@@ -77,11 +78,6 @@ export function SetupView({ onNavigate }) {
         <span class="quantity-value" id="qty-value">${settings.cardCount}</span>
         <button class="quantity-btn" id="qty-plus">+</button>
       </div>
-    </section>
-
-    <section class="setup-section">
-      <h2 class="section-label">Popularidad</h2>
-      <div class="chip-group" id="popularity"></div>
     </section>
 
     <section class="setup-section">
@@ -139,16 +135,6 @@ export function SetupView({ onNavigate }) {
   });
   el.querySelector('#decades').appendChild(decadesDrop.el);
 
-  // Region (dropdown single-select)
-  const regionDrop = Dropdown({
-    options: regions.map((r) => ({ value: r, label: r })),
-    selected: settings.region ? [settings.region] : [],
-    multi: false,
-    placeholder: 'Todas las regiones',
-    onChange: (vals) => { updateSettings({ region: vals[0] || null }); },
-  });
-  el.querySelector('#regions').appendChild(regionDrop.el);
-
   // Sizes
   const sizesContainer = el.querySelector('#sizes');
   const sizeOptions = [
@@ -182,21 +168,6 @@ export function SetupView({ onNavigate }) {
       updateSettings({ cardCount: settings.cardCount + 1 });
       qtyValue.textContent = settings.cardCount;
     }
-  });
-
-  // Popularity
-  const popContainer = el.querySelector('#popularity');
-  popularityLevels.forEach((level) => {
-    const chip = document.createElement('button');
-    chip.className = `chip${settings.popularity === level.id ? ' active' : ''}`;
-    chip.type = 'button';
-    chip.textContent = level.name;
-    chip.addEventListener('click', () => {
-      updateSettings({ popularity: level.id });
-      popContainer.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
-      chip.classList.add('active');
-    });
-    popContainer.appendChild(chip);
   });
 
   // Playlist de YouTube

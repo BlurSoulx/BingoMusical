@@ -1503,3 +1503,94 @@
   background: var(--color-primary-hover);
   border-color: var(--color-primary-hover);
 }
+
+/* ── Aviso de conexión (partidas online) ──
+   absolute dentro de #app: acompaña a la shell de 430px como el toast.
+   Queda por debajo del overlay de victoria (1000) y de los toasts (2000). */
+.conn-banner {
+  position: absolute;
+  top: var(--sp-3);
+  left: var(--sp-4);
+  right: var(--sp-4);
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--radius-full);
+  background: rgba(255, 107, 133, 0.16);
+  border: 1px solid rgba(255, 107, 133, 0.55);
+  color: var(--color-text);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  animation: conn-in var(--transition-base) both;
+}
+
+.conn-banner[hidden] {
+  display: none;
+}
+
+@keyframes conn-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conn-banner { animation: none; }
+}
+
+/* Overlay de victoria del host: acciones apiladas (el CTA va primero) */
+.bingo-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+}
+
+.bingo-actions .btn {
+  width: 100%;
+}
+
+/* Cuenta regresiva de arranque (vista del host) */
+.start-countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  min-height: 62vh;
+  padding: var(--sp-6);
+  text-align: center;
+}
+
+.countdown-number {
+  font-family: var(--font-heading);
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(135deg, #7C5CFF, #FF5A75);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.start-countdown .btn {
+  width: 100%;
+  max-width: 320px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown-number { background: none; color: var(--color-text); }
+}
+
+/* Estadísticas en la pantalla de victoria del jugador */
+.winner-stats {
+  margin-top: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: 0.06em;
+  color: var(--color-secondary);
+}

@@ -296,7 +296,11 @@ export function RoomView({ onNavigate, params }) {
             return;
           }
           msg.textContent = `¡Listo! ${songs.length} canciones. Iniciando partida...`;
+          // Antes de emitir: `game-started` puede llegar antes que el ack
+          // y la vista de juego montar enseguida. Si falla, se deshace.
+          setState({ masterPendingStart: true });
           const rInicio = await startGame(songs, settings.cardRows, settings.cardCols);
+          if (rInicio && rInicio.error) setState({ masterPendingStart: false });
           if (rInicio && rInicio.error) throw new Error(rInicio.error);
         } catch (err) {
           msg.style.display = 'none';

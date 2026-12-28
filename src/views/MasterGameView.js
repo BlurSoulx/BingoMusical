@@ -1,12 +1,14 @@
 import { getState, setState } from '../state/appState.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { confirmDialog } from '../components/Confirm.js';
-import { nextSong, prevSong, onCellMarked, onBingoWon, disconnect } from '../services/socketService.js';
+import { nextSong, prevSong, restartGame, onCellMarked, onBingoWon, onGameStarted, disconnect } from '../services/socketService.js';
 import * as audio from '../services/audioService.js';
 import { playVictory } from '../services/audioEffects.js';
 import { showToast } from '../components/Toast.js';
 import { icon } from '../components/icons.js';
+import { ConnectionBanner } from '../components/ConnectionBanner.js';
 import { songAudioUrl, isYtSong, prepare, ytStatus, whenReady } from '../services/ytClient.js';
+import { formatElapsed } from '../utils/formatters.js';
 
 export function MasterGameView({ onNavigate }) {
   const cleanups = [];
@@ -14,6 +16,11 @@ export function MasterGameView({ onNavigate }) {
   // Cambia en cada render: cancela los callbacks tardíos de una vista vieja.
   let renderToken = 0;
   let disposed = false;
+  /* Cuenta regresiva antes de arrancar: sólo cuando el host acaba de pedir
+     empezar (o repetir). Se consume una sola vez. */
+  let inicioBloqueado = getState().masterPendingStart === true;
+  let timerInicio = null;
+  if (inicioBloqueado) setState({ masterPendingStart: false });
 
   const el = document.createElement('div');
   el.className = 'view game-view';
@@ -40,6 +47,26 @@ export function MasterGameView({ onNavigate }) {
     onNavigate('home');
   }
 
+  /* Cuenta 3-2-1 y recién ahí arranca el audio de la primera canción. */
+  function arrancarCuenta() {
+    let n = 3;
+    const num = el.querySelector('#countdown-number');
+    const btn = el.querySelector('#btn-start-game');
+    if (btn) btn.disabled = true;
+    if (num) num.textContent = String(n);
+    timerInicio = setInterval(() => {
+      n -= 1;
+      if (n <= 0) {
+        clearInterval(timerInicio);
+        timerInicio = null;
+        inicioBloqueado = false;
+        render(); // acá sí arranca el audio
+        return;
+      }
+      if (num) num.textContent = String(n);
+    }, 1000);
+  }
+
   function render() {
     // Siempre del estado: si no, "siguiente" no cambiaría la canción en pantalla.
     const { onlineSongs, onlineCurrentSongIndex, onlineRoomCode } = getState();
@@ -50,6 +77,23 @@ export function MasterGameView({ onNavigate }) {
 
     if (!currentSong) {
       el.innerHTML = '<div class="now-playing"><p>No hay canciones</p></div>';
+      return;
+    }
+
+    /* Título de la pestaña: sirve para no perder la ventana en una fiesta
+       con un montón de pestañas abiertas. */
+    document.title = `${idx + 1}/${songs.length} · Tachados`;
+
+    if (inicioBloqueado) {
+      el.innerHTML = `
+        <div class="start-countdown">
+          <p class="now-playing-label">♪ PREPARADOS</p>
+          <div class="countdown-number" id="countdown-number">3</div>
+          <p class="text-muted">Los cartones ya están repartidos. Cuando estén todos listos, arrancá.</p>
+          <button class="btn btn-primary btn-lg" id="btn-start-game">EMPEZAR EN 3</button>
+        </div>
+      `;
+      el.querySelector('#btn-start-game').addEventListener('click', arrancarCuenta);
       return;
     }
 
@@ -87,7 +131,7 @@ export function MasterGameView({ onNavigate }) {
         </div>
         ${hasAudio ? '<p class="text-muted" id="audio-status" style="font-size:var(--text-caption);margin-top:var(--sp-3);min-height:1em;"></p>' : '<p class="text-muted" style="font-size:var(--text-caption);margin-top:var(--sp-3);">Sin audio disponible</p>'}
         <div class="game-progress">
-          <span>Canción ${idx + 1} / ${songs.length}</span>
+          <span aria-live="polite">Canción ${idx + 1} / ${songs.length}</span>
         </div>
         <button class="btn btn-ghost btn-sm" id="btn-exit" style="margin-top:var(--sp-3);font-size:var(--text-caption);">Salir</button>
       </div>
@@ -188,6 +232,20 @@ export function MasterGameView({ onNavigate }) {
 
   render();
 
+  /* "JUGAR OTRA VEZ": limpiar marcas locales, cerrar el overlay de
+     victoria y volver a la canción 1 con los cartones recién repartidos. */
+  cleanups.push(onGameStarted(({ restarted }) => {
+    if (!getState().onlineStartedAt) setState({ onlineStartedAt: Date.now() });
+    if (!restarted) return;
+    Object.keys(playerMarks).forEach((k) => delete playerMarks[k]);
+    document.querySelectorAll('.bingo-overlay').forEach((o) => o.remove());
+    audio.stop();
+    inicioBloqueado = true;
+    setState({ onlineCurrentSongIndex: 0, carouselIndex: 0, onlineStartedAt: Date.now() });
+    render();
+    showToast('Nueva partida · cartones nuevos', 'success');
+  }));
+
   cleanups.push(onCellMarked((data) => {
     playerMarks[`${data.playerId}-${data.row}-${data.col}`] = data;
     let marksSection = el.querySelector('.master-marks');
@@ -219,15 +277,35 @@ export function MasterGameView({ onNavigate }) {
         <h2>¡BINGO!</h2>
         <p class="winner-name">${escapeHtml(winner.playerName)}</p>
         <p class="winner-detail">${winner.type === 'bingo' ? 'Cartón completo' : 'Línea en ' + winner.detail}</p>
-        <button class="btn btn-primary btn-lg" id="btn-close-bingo">CONTINUAR</button>
+        ${getState().onlineStartedAt ? `<p class="text-muted">Partida de ${formatElapsed(Date.now() - getState().onlineStartedAt)}</p>` : ''}
+        <div class="bingo-actions">
+          <button class="btn btn-primary btn-lg" id="btn-restart-bingo">JUGAR OTRA VEZ</button>
+          <button class="btn btn-ghost btn-lg" id="btn-close-bingo">CONTINUAR</button>
+        </div>
       </div>
     `;
     document.body.appendChild(overlay);
     overlay.querySelector('#btn-close-bingo').addEventListener('click', () => overlay.remove());
+    overlay.querySelector('#btn-restart-bingo').addEventListener('click', async (ev) => {
+      const btn = ev.currentTarget;
+      btn.disabled = true;
+      const res = await restartGame();
+      if (res && res.error) {
+        btn.disabled = false;
+        showToast(res.error, 'error');
+        return;
+      }
+      // El estado lo repone el listener de `game-started` (restarted).
+      overlay.remove();
+    });
   }));
+
+  cleanups.push(ConnectionBanner());
 
   el._cleanup = () => {
     disposed = true;
+    if (timerInicio) clearInterval(timerInicio);
+    document.title = 'Tachados';
     audio.stop();
     cleanups.forEach((fn) => fn && fn());
   };

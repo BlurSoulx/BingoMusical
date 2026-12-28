@@ -2,6 +2,10 @@ export function formatYear(year) {
   return `(${year})`;
 }
 
-export function formatCardNumber(n) {
-  return `Cartón ${String(n).padStart(2, '0')}`;
+/* Tiempo transcurrido en m:ss (estadísticas de partida). */
+export function formatElapsed(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
 }
