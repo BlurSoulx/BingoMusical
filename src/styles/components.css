@@ -1507,26 +1507,42 @@
 /* ── Aviso de conexión (partidas online) ──
    absolute dentro de #app: acompaña a la shell de 430px como el toast.
    Queda por debajo del overlay de victoria (1000) y de los toasts (2000). */
+/* Barra de estado de conexión: va EN EL FLUJO de #app (el componente se
+   monta antes que la vista), así no flota transparente encima del juego ni
+   tapa la flecha de salir. Sólida, como una barra de sistema. */
 .conn-banner {
-  position: absolute;
-  top: var(--sp-3);
-  left: var(--sp-4);
-  right: var(--sp-4);
+  position: relative;
   z-index: 900;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
   padding: var(--sp-2) var(--sp-4);
-  border-radius: var(--radius-full);
-  background: rgba(255, 107, 133, 0.16);
-  border: 1px solid rgba(255, 107, 133, 0.55);
+  padding-top: calc(var(--sp-2) + env(safe-area-inset-top, 0px));
+  background:
+    linear-gradient(135deg, rgba(255, 77, 109, 0.30), rgba(255, 77, 109, 0.10)),
+    var(--color-surface-raised);
+  border-bottom: 1px solid rgba(255, 77, 109, 0.60);
   color: var(--color-text);
   font-size: var(--text-caption);
   font-weight: 600;
+  letter-spacing: 0.02em;
   text-align: center;
   pointer-events: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
   animation: conn-in var(--transition-base) both;
+}
+
+.conn-banner::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-danger);
+  box-shadow: 0 0 10px var(--color-danger);
+  animation: conn-pulse 1.2s ease-in-out infinite;
 }
 
 .conn-banner[hidden] {
@@ -1538,8 +1554,14 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes conn-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .conn-banner { animation: none; }
+  .conn-banner::before { animation: none; }
 }
 
 /* Overlay de victoria del host: acciones apiladas (el CTA va primero) */

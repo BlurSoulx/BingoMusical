@@ -2,8 +2,9 @@ import { onConnect, onDisconnect, getSocket } from '../services/socketService.js
 import { showToast } from './Toast.js';
 
 /* Barra de estado de conexión para las partidas online.
-   Se cuelga de #app (no de la vista) así sobrevive a los re-renders,
-   y se destruye al salir de la partida. Devuelve su propia limpieza. */
+   Se inserta en #app EN EL FLUJO (main.js la monta antes que la vista),
+   así ocupa su propio espacio: no tapa la flecha de salir ni el cartón,
+   y sobrevive a los re-renders de la vista. Devuelve su limpieza. */
 export function ConnectionBanner() {
   const el = document.createElement('div');
   el.className = 'conn-banner';
