@@ -1,3 +1,5 @@
+import { APP_VERSION } from '../version.js';
+
 export function HomeView({ onNavigate }) {
   const el = document.createElement('div');
   el.className = 'view home-view';
@@ -10,6 +12,7 @@ export function HomeView({ onNavigate }) {
     <div class="home-logo">TACHADOS</div>
     <div class="home-subtitle">TRACK & MARK</div>
     <p class="home-tagline">Escuchá. Tachá. ¡Bingo!</p>
+    <p class="home-version">v${APP_VERSION}</p>
     <div class="home-actions">
       <button class="btn btn-primary btn-lg" id="btn-online">JUGAR ONLINE</button>
       <button class="btn btn-secondary btn-lg" id="btn-local">Jugar Local</button>

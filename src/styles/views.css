@@ -81,6 +81,16 @@
   line-height: 1.5;
 }
 
+/* Versión actual, bien discreta bajo el tagline */
+.home-version {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--color-muted);
+  margin: calc(-1 * var(--sp-5)) 0 var(--sp-5);
+}
+
 .home-actions {
   display: flex;
   gap: var(--sp-3);

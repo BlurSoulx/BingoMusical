@@ -359,7 +359,7 @@ export function RoomView({ onNavigate, params }) {
           ta.remove();
         } catch { /* sin portapapeles */ }
       }
-      showToast(copiado ? 'Link copiado · pegalo donde quieras' : url, copiado ? 'success' : 'error');
+      showToast(copiado ? 'Link copiado' : url, copiado ? 'success' : 'error');
     });
 
     el.querySelector('#btn-leave').addEventListener('click', async () => {

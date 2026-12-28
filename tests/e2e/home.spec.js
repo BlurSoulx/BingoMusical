@@ -7,6 +7,13 @@ test('la home ofrece jugar online o local', async ({ page }) => {
   await expect(page).toHaveTitle('Tachados');
 });
 
+test('la home muestra el número de versión actual', async ({ page }) => {
+  await page.goto('/BingoMusical/');
+  /* El formato tiene que seguir siendo semver: si se rompe, es que
+     alguien escribió el número a mano en otro lado. */
+  await expect(page.locator('.home-version')).toHaveText(/^v\d+\.\d+\.\d+$/);
+});
+
 test('el link de invitación abre la pantalla de unirse con el código listo', async ({ page }) => {
   /* Minúsculas y basura de más: se tienen que sanear igual. */
   await page.goto('/BingoMusical/?room=9ryj');
