@@ -148,7 +148,7 @@ export function PlayerGameView({ onNavigate }) {
   cleanups.push(onSongChanged(({ currentSongIndex }) => {
     setState({ onlineCurrentSongIndex: currentSongIndex });
     const { onlineSongs } = getState();
-    showToast(`Canción ${currentSongIndex + 1} de ${(onlineSongs || []).length}`);
+    showToast(`Canción ${currentSongIndex + 1} de ${(onlineSongs || []).length}`, 'info', 'song');
     render();
   }));
 

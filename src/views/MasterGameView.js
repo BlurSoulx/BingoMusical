@@ -36,7 +36,7 @@ export function MasterGameView({ onNavigate }) {
   if (inicioBloqueado) setState({ masterPendingStart: false });
 
   const el = document.createElement('div');
-  el.className = 'view game-view';
+  el.className = 'view game-view master-view';
 
   async function exitGame() {
     const ok = await confirmDialog({
@@ -126,28 +126,49 @@ export function MasterGameView({ onNavigate }) {
       : '';
 
     el.innerHTML = `
-      <div class="now-playing">
-        <div style="display:flex;align-items:center;justify-content:center;gap:var(--sp-3);margin-bottom:var(--sp-3);">
-          <div class="now-playing-label" style="margin-bottom:0;">🎧 MODO MASTER</div>
-          <div style="font-size:var(--text-caption);color:var(--color-secondary);font-family:var(--font-mono);font-weight:700;letter-spacing:0.1em;">SALA: ${onlineRoomCode}</div>
+      <!-- Flecha de salir fuera de la card, igual que el resto de pantallas -->
+      <div class="master-topbar">
+        <button class="btn btn-ghost btn-icon" id="btn-exit" aria-label="Salir de la partida">${icon('arrowLeft', { size: 20 })}</button>
+        <span class="master-room-code"><span class="master-room-label">SALA</span> ${onlineRoomCode}</span>
+        <span class="master-song-count" aria-live="polite">${idx + 1}/${songs.length}</span>
+      </div>
+
+      <!-- Consola centrada. El badge MODO HOST vive DENTRO de la card. -->
+      <div class="master-stage">
+      <div class="master-console">
+        <span class="master-kicker">${icon('headphones', { size: 16 })} MODO HOST</span>
+
+        <div class="master-head">
+          <div class="master-disc" aria-hidden="true">
+            <span class="master-disc-grooves"></span>
+            <span class="master-disc-hole"></span>
+            <span class="master-disc-note">${icon('music', { size: 20 })}</span>
+          </div>
+          <div class="master-meta">
+            <div class="now-playing-song">${escapeHtml(currentSong.title)}</div>
+            <div class="now-playing-artist">${escapeHtml(currentSong.artist)}</div>
+          </div>
         </div>
-        <div class="now-playing-label">♪ NOW PLAYING</div>
-        <div class="now-playing-song">${escapeHtml(currentSong.title)}</div>
-        <div class="now-playing-artist">${escapeHtml(currentSong.artist)}</div>
-        <div class="audio-progress" id="audio-progress">
-          <div class="audio-progress-bar" id="audio-progress-bar"></div>
+
+        <!-- Barra + números van juntos; el status queda como línea propia
+             para que el gap sea el mismo que el de los controles. -->
+        <div class="master-timeline">
+          <div class="audio-progress" id="audio-progress">
+            <div class="audio-progress-bar" id="audio-progress-bar"></div>
+          </div>
+          <span id="audio-time">0:00 / --:--</span>
         </div>
+
+        ${hasAudio ? '<p class="master-status" id="audio-status"></p>' : '<p class="master-status is-off">Sin audio disponible</p>'}
+
         <div class="game-controls">
-          <button class="ctrl-btn" id="btn-prev" aria-label="Canción anterior">${icon('arrowLeft', { size: 22 })}</button>
+          <button class="ctrl-btn" id="btn-prev" aria-label="Canción anterior">${icon('previous', { size: 22 })}</button>
           <button class="ctrl-btn ctrl-btn--play" id="btn-play-pause" aria-label="Reproducir">${icon('play', { size: 26 })}</button>
-          <button class="ctrl-btn" id="btn-next" aria-label="Canción siguiente">${icon('arrowRight', { size: 22 })}</button>
+          <button class="ctrl-btn" id="btn-next" aria-label="Canción siguiente">${icon('next', { size: 22 })}</button>
         </div>
-        ${hasAudio ? '<p class="text-muted" id="audio-status" style="font-size:var(--text-caption);margin-top:var(--sp-3);min-height:1em;"></p>' : '<p class="text-muted" style="font-size:var(--text-caption);margin-top:var(--sp-3);">Sin audio disponible</p>'}
-        <div class="game-progress">
-          <span aria-live="polite">Canción ${idx + 1} / ${songs.length}</span>
-        </div>
+
         <p class="marks-count" id="marks-count" aria-live="polite" hidden></p>
-        <button class="btn btn-ghost btn-sm" id="btn-exit" style="margin-top:var(--sp-3);font-size:var(--text-caption);">Salir</button>
+      </div>
       </div>
       ${marksHtml}
     `;
@@ -179,7 +200,7 @@ export function MasterGameView({ onNavigate }) {
       const res = await prevSong();
       if (res && res.error) { showToast(res.error, 'error'); return; }
       setState({ onlineCurrentSongIndex: res.currentSongIndex });
-      showToast(`Canción ${res.currentSongIndex + 1} de ${songs.length}`);
+      showToast(`Canción ${res.currentSongIndex + 1} de ${songs.length}`, 'info', 'song');
       render();
     });
 
@@ -189,7 +210,7 @@ export function MasterGameView({ onNavigate }) {
       const res = await nextSong();
       if (res && res.error) { showToast(res.error, 'error'); return; }
       setState({ onlineCurrentSongIndex: res.currentSongIndex });
-      showToast(`Canción ${res.currentSongIndex + 1} de ${songs.length}`);
+      showToast(`Canción ${res.currentSongIndex + 1} de ${songs.length}`, 'info', 'song');
       render();
     });
 

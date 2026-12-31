@@ -29,21 +29,59 @@ export function montarAudio({ el, song, songs, index, esVigente, onEnded }) {
   const cleanups = [];
   if (!hasAudio) return { hasAudio, cleanup: () => {} };
 
+  /* data-playing gobierna el vinilo de la consola del host: arranca
+     parado y sólo gira mientras el audio suena de verdad. */
+  el.dataset.playing = 'false';
+
   const playPauseBtn = el.querySelector('#btn-play-pause');
   const progressBar = el.querySelector('#audio-progress-bar');
   const statusEl = el.querySelector('#audio-status');
+
+  /* mm:ss / mm:ss del elemento #audio-time (si la vista lo tiene). */
+  const timeEl = el.querySelector('#audio-time');
+  const fmt = (s) => {
+    if (!isFinite(s) || s < 0) return '--:--';
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${m}:${String(sec).padStart(2, '0')}`;
+  };
 
   const onTimeUpdate = (currentTime, duration) => {
     if (progressBar && duration > 0) {
       progressBar.style.width = `${(currentTime / duration) * 100}%`;
     }
+    if (timeEl) {
+      /* Sin metadata todavía: la duración se muestra como --:-- */
+      timeEl.textContent = `${fmt(currentTime)} / ${duration > 0 ? fmt(duration) : '--:--'}`;
+    }
   };
   audio.onTimeUpdate(onTimeUpdate);
   cleanups.push(() => audio.onTimeUpdate(null));
 
+  /* Click en cualquier punto de la barra: la canción salta ahí. El
+     target es el riel (#audio-progress), que mide 100% del ancho, así
+     que la posición del click ya viene en porcentaje. */
+  const track = el.querySelector('#audio-progress');
+  if (track) {
+    const onSeek = (ev) => {
+      const dur = audio.getDuration();
+      if (!isFinite(dur) || dur <= 0) return;
+      const rect = track.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+      audio.seek(ratio * dur);
+      /* El timeupdate llega en el próximo tick; pintamos ya para que no
+         se note el retraso. */
+      onTimeUpdate(audio.getCurrentTime(), dur);
+    };
+    track.addEventListener('click', onSeek);
+    cleanups.push(() => track.removeEventListener('click', onSeek));
+  }
+
   const startPlayback = () => {
     if (!esVigente()) return;
     audio.play(audioUrl);
+    el.dataset.playing = 'true';
     if (playPauseBtn) playPauseBtn.innerHTML = icon('pause', { size: 26 });
     if (statusEl) statusEl.textContent = '';
   };
@@ -88,14 +126,17 @@ export function montarAudio({ el, song, songs, index, esVigente, onEnded }) {
     playPauseBtn.addEventListener('click', () => {
       if (audio.isPlaying()) {
         audio.pause();
+        el.dataset.playing = 'false';
         playPauseBtn.innerHTML = icon('play', { size: 26 });
       } else if (audio.getCurrentUrl() === audioUrl) {
         /* Misma canción: reanudar. Llamar play(audioUrl) acá recargaba el
            src y la canción arrancaba de 0 al volver de la pausa. */
         audio.resume();
+        el.dataset.playing = 'true';
         playPauseBtn.innerHTML = icon('pause', { size: 26 });
       } else {
         audio.play(audioUrl);
+        el.dataset.playing = 'true';
         playPauseBtn.innerHTML = icon('pause', { size: 26 });
       }
     });

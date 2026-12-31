@@ -55,9 +55,9 @@ export function GameView({ onNavigate }) {
         <div class="audio-progress-bar" id="audio-progress-bar"></div>
       </div>
       <div class="game-controls">
-        <button class="ctrl-btn" id="btn-prev" aria-label="Canción anterior">${icon('arrowLeft', { size: 22 })}</button>
+        <button class="ctrl-btn" id="btn-prev" aria-label="Canción anterior">${icon('previous', { size: 22 })}</button>
         <button class="ctrl-btn ctrl-btn--play" id="btn-play-pause" aria-label="Reproducir">${icon('play', { size: 26 })}</button>
-        <button class="ctrl-btn" id="btn-next" aria-label="Canción siguiente">${icon('arrowRight', { size: 22 })}</button>
+        <button class="ctrl-btn" id="btn-next" aria-label="Canción siguiente">${icon('next', { size: 22 })}</button>
       </div>
       ${hasAudio ? `<p class="text-muted" id="audio-status" style="font-size:var(--text-caption); margin-top:var(--sp-3); min-height:1em;"></p>` : `<p class="text-muted" style="font-size:var(--text-caption); margin-top:var(--sp-3);">Sin audio disponible</p>`}
       <div class="game-progress">

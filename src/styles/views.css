@@ -928,6 +928,260 @@
   margin-top: var(--sp-4);
 }
 
+/* ── MASTER (host): consola de la sala ──
+   Distinta a la vista del jugador (cartón) y a la local (carrusel): flecha
+   de salir en el topbar (igual que las demás pantallas) y una consola con
+   el vinilo girando mientras suena. Todo bajo .master-view para no tocar
+   la partida local, que comparte .game-view. */
+.master-view {
+  justify-content: flex-start;
+  padding-top: var(--sp-1);
+  /* MODO HOST queda pegado justo debajo de SALA */
+  gap: var(--sp-2);
+}
+
+/* Badge + consola como un solo bloque centrado en el resto de la pantalla.
+   Así la card no queda pegada al topbar ni deja un hueco vacío abajo. */
+.master-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Arriba y sin aire de más: los toast aparecen abajo y no deben
+     tapar los controles. */
+  justify-content: flex-start;
+  padding-top: 0;
+  gap: var(--sp-3);
+}
+
+.master-topbar {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  /* respira de los bordes del shell, igual que .player-topbar */
+  padding: 0 var(--sp-1);
+}
+
+/* Código centrado en la misma posición que en la vista del jugador */
+.master-room-code {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-mono);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--color-primary-hover);
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  white-space: nowrap;
+}
+
+/* El prefijo "SALA" va en gris claro; el código, con color */
+.master-room-label {
+  color: var(--color-text-secondary);
+}
+
+.master-song-count {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  color: var(--color-muted);
+  letter-spacing: 0.06em;
+  padding: 5px 10px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.master-console {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  text-align: left;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-xl);
+  /* El degradado de acento ocupa los 4 lados: la capa border-box pinta
+     debajo y asoma sólo en el borde (2px), respetando el radio. */
+  background:
+    linear-gradient(165deg, var(--color-surface-raised), var(--color-surface) 60%) padding-box,
+    linear-gradient(135deg, var(--color-primary), var(--color-secondary), var(--color-accent)) border-box;
+  box-shadow: var(--shadow);
+}
+
+.master-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+/* Vinilo: la misma receta de .loading-disc, más chico */
+.master-disc {
+  position: relative;
+  flex-shrink: 0;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #1d1d2e, #0c0c13 70%);
+  border: 1px solid rgba(124, 92, 255, 0.45);
+  box-shadow:
+    0 0 0 6px rgba(124, 92, 255, 0.06),
+    0 12px 34px rgba(124, 92, 255, 0.3);
+}
+
+/* Los surcos y la nota giran juntos: el vinilo entero */
+.master-disc-grooves {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.11) 0 1px,
+    transparent 1px 7px
+  );
+  animation: spin 3.6s linear infinite;
+}
+
+/* En pausa el vinilo se para (data-playing lo escribe gameAudio.js) */
+.game-view[data-playing='false'] .master-disc-grooves {
+  animation-play-state: paused;
+}
+
+.master-disc-hole {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2b2b40, #14141f);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.master-disc-note {
+  position: relative;
+  color: var(--color-accent);
+  animation: spin 3.6s linear infinite;
+}
+
+/* En pausa la nota se queda quieta con los surcos */
+.game-view[data-playing='false'] .master-disc-note {
+  animation-play-state: paused;
+}
+
+/* Altura fija (= 4 líneas de título + artista) para que la card no
+   respire, pero el texto queda centrado dentro: el sobrante se parte en
+   dos y no se acumula entre el título y el artista. */
+.master-meta {
+  min-width: 0;
+  flex: 1;
+  height: 168px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.master-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-bottom: var(--sp-1);
+  font-family: var(--font-heading);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-primary-hover);
+  background: rgba(124, 92, 255, 0.14);
+  border: 1px solid rgba(124, 92, 255, 0.4);
+  border-radius: var(--radius-full);
+  padding: 4px var(--sp-3);
+}
+
+.master-console .now-playing-song {
+  font-size: var(--text-h3);
+  line-height: 1.6;
+  margin-bottom: var(--sp-1);
+  /* Crece hasta 4 líneas y se corta con "…" ahí. Nunca más. */
+  max-height: 6.4em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.master-console .now-playing-artist {
+  margin-bottom: 0;
+  line-height: 1.6;
+  max-height: 1.6em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+/* Barra + números viajan juntos; el status es línea propia para que el
+   gap hacia los controles sea idéntico al de arriba. */
+.master-timeline {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  /* Centrado entre el artista y los controles: el gap de abajo mide
+     16 + status(≈16) + 16 = 48… se iguala con 28px acá (16 de gap del
+     flex + 28 = 44 ≈ 44). */
+  margin-top: 31px;
+}
+
+.master-timeline .audio-progress {
+  margin-bottom: 0;
+}
+
+/* Ancho fijo: los dígitos no empujan nada al aparecer/cambiar */
+#audio-time {
+  display: inline-block;
+  min-width: 13ch;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+  letter-spacing: 0.04em;
+}
+
+.master-status {
+  width: 100%;
+  height: 1.3em;
+  line-height: 1.3;
+  overflow: hidden;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+}
+
+.master-status.is-off {
+  color: var(--color-secondary);
+}
+
+.master-console .game-controls {
+  height: 64px;
+  flex-wrap: nowrap;
+}
+
 .game-card-section {
   width: 100%;
 }

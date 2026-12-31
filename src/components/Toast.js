@@ -2,7 +2,10 @@ import { icon } from './icons.js';
 
 const ICON_BY_TYPE = { success: 'checkCircle', error: 'prohibited' };
 
-export function showToast(message, type = 'info') {
+/* `group` identifica el tipo de aviso: si ya hay un toast del mismo
+   grupo en pantalla se REEMPLAZA en vez de apilar otro. Sirve para el
+   doble click en "saltar", que dispara dos avisos seguidos. */
+export function showToast(message, type = 'info', group = null) {
   let container = document.querySelector('.toast-container');
   if (!container) {
     container = document.createElement('div');
@@ -12,9 +15,19 @@ export function showToast(message, type = 'info') {
     (document.querySelector('#app') || document.body).appendChild(container);
   }
 
+  /* Mismo mensaje, o mismo grupo → se queda UNO solo y el contador
+     de tiempo arranca de cero. */
+  const yaVisible = [...container.children].find(
+    (c) =>
+      c.dataset.group === (group || '') ||
+      c.querySelector('.toast-text')?.textContent === message
+  );
+  if (yaVisible) yaVisible.remove();
+
   const el = document.createElement('div');
   el.className = type === 'info' ? 'toast' : 'toast toast--' + type;
   el.setAttribute('role', 'status');
+  if (group) el.dataset.group = group;
 
   const ic = document.createElement('span');
   ic.className = 'toast-icon';

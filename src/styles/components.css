@@ -203,7 +203,8 @@
 .cards-header #btn-back,
 .cards-loading #btn-back,
 .room-header #btn-leave,
-.player-topbar #btn-exit {
+.player-topbar #btn-exit,
+.master-topbar #btn-exit {
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   color: var(--color-text);
@@ -217,7 +218,8 @@
 .cards-header #btn-back:hover,
 .cards-loading #btn-back:hover,
 .room-header #btn-leave:hover,
-.player-topbar #btn-exit:hover {
+.player-topbar #btn-exit:hover,
+.master-topbar #btn-exit:hover {
   background: var(--color-surface-hover);
   border-color: var(--color-primary);
   color: var(--color-text);
@@ -227,7 +229,8 @@
 .cards-header #btn-back:active,
 .cards-loading #btn-back:active,
 .room-header #btn-leave:active,
-.player-topbar #btn-exit:active {
+.player-topbar #btn-exit:active,
+.master-topbar #btn-exit:active {
   transform: scale(0.92);
 }
 
@@ -1502,6 +1505,22 @@
 .ctrl-btn--play:hover {
   background: var(--color-primary-hover);
   border-color: var(--color-primary-hover);
+}
+
+/* En pausa el botón grande cambia de violeta a menta: sigue vivo pero
+   se distingue de un vistazo que no se está reproduciendo.
+   data-playing lo escribe gameAudio.js en la raíz de la vista. */
+.game-view[data-playing='false'] .ctrl-btn--play {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #08130F;
+  box-shadow: 0 8px 26px rgba(76, 224, 179, 0.35);
+}
+
+.game-view[data-playing='false'] .ctrl-btn--play:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  color: #08130F;
 }
 
 /* ── Aviso de conexión (partidas online) ──

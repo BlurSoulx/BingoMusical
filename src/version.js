@@ -14,6 +14,6 @@
    en la home y toast de copiado más corto · 1.6.0 reacciones en
    vivo, estadísticas de la partida y avisos de sala · 1.6.1 títulos
    de YouTube/iTunes limpios, escape de títulos y dedupe del catálogo.
-   1.7.0 audio compartido entre las dos vistas del juego, reanudar
+   1.7.0 audio compartido entre las dos vistas del juego, reanudar · 1.8.0 rediseño de la consola del host, toast sin duplicar
    sin reiniciar la canción y audio en el modo online. */
-export const APP_VERSION = '1.7.0';
+export const APP_VERSION = '1.8.0';
