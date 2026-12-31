@@ -74,13 +74,14 @@ ensureCacheDir();
 /* ------------------------------------------------------------------ */
 
 function candidateDirs() {
-  const dirs = [];
+  const dirs = [path.join(__dirname, 'bin')];
+
   const local = process.env.LOCALAPPDATA;
   if (local) {
-    // winget crea "aliases" aquí (yt-dlp, ffmpeg, ffplay, ffprobe).
     dirs.push(path.join(local, 'Microsoft', 'WinGet', 'Links'));
     dirs.push(path.join(local, 'Microsoft', 'WindowsApps'));
   }
+
   return dirs;
 }
 
@@ -109,8 +110,13 @@ function resolveBin(name, envVar) {
 
 function friendlyBinError(cmd, error, fallback = '') {
   if (/ENOENT/i.test(error || '')) {
-    return `${cmd} no encontrado. Instálalo con: winget install ${cmd === 'yt-dlp' ? 'yt-dlp.yt-dlp' : 'Gyan.FFmpeg'}`;
+    if (process.platform === 'win32') {
+      return `${cmd} no encontrado. Instálalo con: winget install ${cmd === 'yt-dlp' ? 'yt-dlp.yt-dlp' : 'Gyan.FFmpeg'}`;
+    }
+
+    return `${cmd} no encontrado en Linux. Comprueba su instalación y que esté disponible en el PATH o en la carpeta bin del proyecto.`;
   }
+
   return fallback || error || `${cmd} falló`;
 }
 
