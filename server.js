@@ -393,6 +393,13 @@ io.on('connection', (socket) => {
            ruido de YouTube, el catálogo de la sala queda limpio. */
         title: limpiarTitulo(String(c.title ?? '')).slice(0, 200),
         artist: limpiarArtista(String(c.artist ?? '')).slice(0, 200),
+        /* Audio: sin videoId/previewUrl el cliente no puede reproducir
+           nada en el modo online (songAudioUrl devuelve null). Se acotan
+           como el resto de campos. */
+        ...(typeof c.videoId === 'string' && c.videoId.length <= 20
+          ? { videoId: c.videoId } : {}),
+        ...(typeof c.previewUrl === 'string' && c.previewUrl.length <= 500
+          ? { previewUrl: c.previewUrl } : {}),
       }));
     if (catalogo.length === 0) return ack({ error: 'No hay canciones válidas para empezar' });
     const catalog = shuffle(catalogo);

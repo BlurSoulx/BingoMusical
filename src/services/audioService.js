@@ -37,6 +37,12 @@ export function resume() {
   audio.play().catch(() => {});
 }
 
+/* Url lógica que está cargada en el elemento (null si stop()).
+   Sirve para distinguir "reanudar" de "cargar otra". */
+export function getCurrentUrl() {
+  return currentUrl;
+}
+
 export function isPlaying() {
   return !audio.paused;
 }

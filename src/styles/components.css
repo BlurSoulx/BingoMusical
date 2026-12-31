@@ -1631,14 +1631,18 @@
   display: none;
 }
 
-/* Cartón de vista previa en la sala: sólo se mira, no se toca */
-.preview-card {
+/* Cartón de vista previa en la sala: sólo se mira, no se toca.
+   OJO: la clase se llama room-preview-card porque PreviewView también
+   tiene una .preview-card (la card de info) con otros estilos: con el
+   mismo nombre, acá le imponíamos display:flex y el texto se comprimía
+   en una columna de una letra de ancho. */
+.room-preview-card {
   display: flex;
   justify-content: center;
   margin-top: var(--sp-3);
 }
 
-.preview-card .bingo-cell {
+.room-preview-card .bingo-cell {
   pointer-events: none;
   cursor: default;
 }

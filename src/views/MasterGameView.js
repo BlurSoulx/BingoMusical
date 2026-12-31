@@ -7,7 +7,8 @@ import { playVictory } from '../services/audioEffects.js';
 import { showToast } from '../components/Toast.js';
 import { icon } from '../components/icons.js';
 import { ConnectionBanner } from '../components/ConnectionBanner.js';
-import { songAudioUrl, isYtSong, prepare, ytStatus, whenReady } from '../services/ytClient.js';
+import { songAudioUrl } from '../services/ytClient.js';
+import { montarAudio } from '../services/gameAudio.js';
 import { formatElapsed, formatReaction } from '../utils/formatters.js';
 
 export function MasterGameView({ onNavigate }) {
@@ -151,58 +152,16 @@ export function MasterGameView({ onNavigate }) {
       ${marksHtml}
     `;
 
-    const playPauseBtn = el.querySelector('#btn-play-pause');
-    const progressBar = el.querySelector('#audio-progress-bar');
-    const statusEl = el.querySelector('#audio-status');
-
-    if (hasAudio) {
-      const onTimeUpdate = (currentTime, duration) => {
-        if (progressBar && duration > 0) {
-          progressBar.style.width = `${(currentTime / duration) * 100}%`;
-        }
-      };
-      audio.onTimeUpdate(onTimeUpdate);
-      cleanups.push(() => audio.onTimeUpdate(null));
-
-      const startPlayback = () => {
-        if (disposed || token !== renderToken) return;
-        audio.play(audioUrl);
-        playPauseBtn.innerHTML = icon('pause', { size: 26 });
-        if (statusEl) statusEl.textContent = '';
-      };
-
-      const upcoming = songs.slice(idx + 1, idx + 11);
-
-      if (isYtSong(currentSong)) {
-        // Prefetch de lo que viene + espera si esta aún se está descargando.
-        // La actual primero: si no, y queda fuera del prefetch inicial, nunca se descarga.
-        prepare([currentSong.videoId, ...upcoming.map((x) => x.videoId)].filter(Boolean), 4);
-        ytStatus([currentSong.videoId]).then((st) => {
-          if (disposed || token !== renderToken) return;
-          if (st.ready.includes(currentSong.videoId)) {
-            startPlayback();
-            return;
-          }
-          if (statusEl) statusEl.textContent = 'Preparando audio…';
-          whenReady(currentSong.videoId, {
-            onTick: (sec) => {
-              if (statusEl && !disposed && token === renderToken) {
-                statusEl.textContent = `Preparando audio… ${sec}s`;
-              }
-            },
-          }).then((ok) => {
-            if (disposed || token !== renderToken) return;
-            if (ok) startPlayback();
-            else if (statusEl) statusEl.textContent = 'No se pudo descargar el audio de esta canción.';
-          });
-        });
-      } else {
-        startPlayback();
-        const urls = upcoming.map((x) => x.previewUrl).filter(Boolean);
-        if (urls.length) audio.preload(urls);
-      }
-
-      const onEnded = () => {
+    /* Bloque de audio compartido con GameView (local): prefetch, espera
+       de YouTube, play, barra y play/pausa. El token de render vigente
+       evita que un play tardío de una canción vieja pinte acá. */
+    const audioCtl = montarAudio({
+      el,
+      song: currentSong,
+      songs,
+      index: idx,
+      esVigente: () => !disposed && token === renderToken,
+      onEnded: () => {
         marksThisSong.clear();
         nextSong().then((res) => {
           if (res && res.error) return;
@@ -210,21 +169,9 @@ export function MasterGameView({ onNavigate }) {
           audio.stop();
           render();
         });
-      };
-      audio.onEnd(onEnded);
-      cleanups.push(() => audio.onEnd(null));
-    }
-
-    playPauseBtn.addEventListener('click', () => {
-      if (!hasAudio) return;
-      if (audio.isPlaying()) {
-        audio.pause();
-        playPauseBtn.innerHTML = icon('play', { size: 26 });
-      } else {
-        audio.play(audioUrl);
-        playPauseBtn.innerHTML = icon('pause', { size: 26 });
-      }
+      },
     });
+    cleanups.push(audioCtl.cleanup);
 
     el.querySelector('#btn-prev').addEventListener('click', async () => {
       audio.stop();

@@ -188,7 +188,7 @@ export function RoomView({ onNavigate, params }) {
         `}
         <section class="setup-section" style="width:100%;max-width:400px;">
           <h2 class="section-label">Tu cartón</h2>
-          <div id="preview-card" class="preview-card"></div>
+          <div id="preview-card" class="room-preview-card"></div>
           <p class="field-help" style="text-align:center;">Vista previa · el cartón real se reparte cuando el host arranca.</p>
         </section>
 

@@ -13,5 +13,7 @@
    al tachar, cartón en la espera y tests E2E · 1.5.1 versión visible
    en la home y toast de copiado más corto · 1.6.0 reacciones en
    vivo, estadísticas de la partida y avisos de sala · 1.6.1 títulos
-   de YouTube/iTunes limpios, escape de títulos y dedupe del catálogo. */
-export const APP_VERSION = '1.6.1';
+   de YouTube/iTunes limpios, escape de títulos y dedupe del catálogo.
+   1.7.0 audio compartido entre las dos vistas del juego, reanudar
+   sin reiniciar la canción y audio en el modo online. */
+export const APP_VERSION = '1.7.0';
