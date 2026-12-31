@@ -621,7 +621,7 @@ io.on('connection', (socket) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Music Bingo server running on http://0.0.0.0:${PORT}`);
   checkTools().then((tools) => {
-    console.log(`yt-dlp: ${tools.ytdlp || 'NO ENCONTRADO (winget install yt-dlp.yt-dlp)'}`);
-    console.log(`ffmpeg: ${tools.ffmpeg || 'NO ENCONTRADO (winget install Gyan.FFmpeg)'}`);
+    console.log(`yt-dlp: ${tools.ytdlp || 'NO ENCONTRADO (revisar PATH, bin o YT_DLP_BIN)'}`);
+    console.log(`ffmpeg: ${tools.ffmpeg || 'NO ENCONTRADO (revisar PATH o YT_FFMPEG_BIN)'}`);
   });
 });

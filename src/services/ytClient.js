@@ -46,40 +46,46 @@ export async function fetchYtPlaylist(url) {
 export async function prepare(ids, priority = 5) {
   const list = (ids || []).filter(Boolean);
   if (list.length === 0) return null;
+  return request(apiUrl('/api/yt/prepare'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ids: list, priority }),
+  });
+}
+
+/* Un límite por petición evita dejar la interfaz esperando una conexión colgada. */
+async function request(url, options = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const res = await fetch(apiUrl('/api/yt/prepare'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ids: list, priority }),
-    });
-    return res.ok ? await readJson(res) : null;
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    if (!res.ok) return null;
+    return await readJson(res);
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
 export async function ytStatus(ids) {
-  try {
-    const res = await fetch(apiUrl(`/api/yt/status?ids=${(ids || []).join(',')}`));
-    if (!res.ok) return { ready: [], pending: ids || [], failed: [] };
-    return await readJson(res);
-  } catch {
-    return { ready: [], pending: ids || [], failed: [] };
-  }
+  return request(apiUrl(`/api/yt/status?ids=${(ids || []).join(',')}`));
 }
 
-/**
- * Espera a que el audio de id esté listo para servir.
- * Devuelve true/false; onTick(segundos) sirve para mostrar progreso.
- */
-export async function whenReady(id, { timeoutMs = 120000, intervalMs = 1500, onTick } = {}) {
+/** Espera el audio y comunica el motivo de un fallo o de la cancelación. */
+export async function whenReady(id, { timeoutMs = 120000, intervalMs = 1500, onTick, isCurrent = () => true } = {}) {
   const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
+  while (Date.now() - start < timeoutMs && isCurrent()) {
     const status = await ytStatus([id]);
-    if (status.ready.includes(id)) return true;
-    if ((status.failed || []).some((f) => f.id === id)) return false;
+    if (!isCurrent()) return { state: 'cancelled' };
+    if (!status || !Array.isArray(status.ready) || !Array.isArray(status.failed)) {
+      return { state: 'connection' };
+    }
+    if (status.ready.includes(id)) return { state: 'ready' };
+    const failure = status.failed.find((f) => f.id === id);
+    if (failure) return { state: 'failed', error: failure.error };
     if (onTick) onTick(Math.round((Date.now() - start) / 1000));
     await new Promise((r) => setTimeout(r, intervalMs));
   }
-  return false;
+  return { state: isCurrent() ? 'timeout' : 'cancelled' };
 }

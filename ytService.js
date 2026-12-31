@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { limpiarTitulo, limpiarArtista } from './src/utils/limpiarTitulo.js';
+import { ytFailureMessage } from './src/utils/ytFailure.js';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -117,7 +118,7 @@ function friendlyBinError(cmd, error, fallback = '') {
     return `${cmd} no encontrado en Linux. Comprueba su instalación y que esté disponible en el PATH o en la carpeta bin del proyecto.`;
   }
 
-  return fallback || error || `${cmd} falló`;
+  return ytFailureMessage(cmd, fallback || error);
 }
 
 /* ------------------------------------------------------------------ */
@@ -515,6 +516,7 @@ export function getStatus(ids) {
     }
     const job = jobs.get(id);
     if (job && job.status === 'failed') failed.push({ id, error: job.error || 'error desconocido' });
+    else if (!job) failed.push({ id, error: 'La solicitud ya no está disponible. Volvé a intentarlo.' });
     else pending.push(id);
   }
   return { ready, pending, failed };

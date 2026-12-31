@@ -1,5 +1,5 @@
 import * as audio from './audioService.js';
-import { songAudioUrl, isYtSong, prepare, ytStatus, whenReady } from './ytClient.js';
+import { songAudioUrl, isYtSong, prepare, whenReady } from './ytClient.js';
 import { icon } from '../components/icons.js';
 
 /**
@@ -88,28 +88,41 @@ export function montarAudio({ el, song, songs, index, esVigente, onEnded }) {
 
   const upcoming = songs.slice(index + 1, index + 11);
 
+  let audioReady = !isYtSong(song);
+  let cancelled = false;
+  cleanups.push(() => { cancelled = true; });
   if (isYtSong(song)) {
-    // Prefetch de lo que viene: YouTube encola descargas.
-    // La actual primero: si no, y queda fuera del prefetch inicial, nunca
-    // se descarga.
-    prepare([song.videoId, ...upcoming.map((x) => x.videoId)].filter(Boolean), 4);
-    ytStatus([song.videoId]).then((st) => {
-      if (!esVigente()) return;
-      if (st.ready.includes(song.videoId)) {
-        startPlayback();
+    if (playPauseBtn) playPauseBtn.disabled = true;
+    const vigente = () => !cancelled && esVigente();
+    const mostrar = (message) => { if (statusEl && vigente()) statusEl.textContent = message; };
+    mostrar('Solicitando audio…');
+    (async () => {
+      const queued = await prepare([song.videoId, ...upcoming.map((x) => x.videoId)].filter(Boolean), 4);
+      if (!vigente()) return;
+      if (!queued) {
+        mostrar('No se pudo solicitar el audio al servidor. Probá otra canción.');
         return;
       }
-      if (statusEl) statusEl.textContent = 'Preparando audio…';
-      whenReady(song.videoId, {
-        onTick: (sec) => {
-          if (statusEl && esVigente()) statusEl.textContent = `Preparando audio… ${sec}s`;
-        },
-      }).then((ok) => {
-        if (!esVigente()) return;
-        if (ok) startPlayback();
-        else if (statusEl) statusEl.textContent = 'No se pudo descargar el audio de esta canción.';
+      mostrar('Preparando audio…');
+      const result = await whenReady(song.videoId, {
+        isCurrent: vigente,
+        onTick: (sec) => mostrar(`Preparando audio… ${sec}s`),
       });
-    });
+      if (!vigente()) return;
+      if (result.state === 'ready') {
+        audioReady = true;
+        if (playPauseBtn) playPauseBtn.disabled = false;
+        startPlayback();
+      } else if (result.state === 'failed' && /sign in to confirm|login required|YouTube solicita iniciar sesión/i.test(result.error || '')) {
+        mostrar('YouTube rechazó el audio. Probá otra canción.');
+      } else if (result.state === 'connection') {
+        mostrar('No se pudo consultar el servidor. Probá otra canción.');
+      } else if (result.state === 'timeout') {
+        mostrar('La preparación tardó demasiado. Probá otra canción.');
+      } else {
+        mostrar('No se pudo preparar el audio. Probá otra canción.');
+      }
+    })();
   } else {
     // Spotify/iTunes: el preview ya está disponible, se precarga lo que viene.
     startPlayback();
@@ -124,6 +137,7 @@ export function montarAudio({ el, song, songs, index, esVigente, onEnded }) {
 
   if (playPauseBtn) {
     playPauseBtn.addEventListener('click', () => {
+      if (!audioReady || cancelled) return;
       if (audio.isPlaying()) {
         audio.pause();
         el.dataset.playing = 'false';

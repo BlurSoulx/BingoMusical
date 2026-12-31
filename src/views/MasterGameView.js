@@ -13,6 +13,7 @@ import { formatElapsed, formatReaction } from '../utils/formatters.js';
 
 export function MasterGameView({ onNavigate }) {
   const cleanups = [];
+  let cleanupAudio = null;
   const playerMarks = {};
   /* Cuántos tacharon LA canción que está sonando: se limpia al avanzar. */
   let marksThisSong = new Set();
@@ -81,6 +82,9 @@ export function MasterGameView({ onNavigate }) {
   }
 
   function render() {
+    // Cada render reemplaza el reproductor y sus elementos anteriores.
+    if (cleanupAudio) cleanupAudio();
+    cleanupAudio = null;
     // Siempre del estado: si no, "siguiente" no cambiaría la canción en pantalla.
     const { onlineSongs, onlineCurrentSongIndex, onlineRoomCode } = getState();
     const songs = onlineSongs || [];
@@ -192,7 +196,7 @@ export function MasterGameView({ onNavigate }) {
         });
       },
     });
-    cleanups.push(audioCtl.cleanup);
+    cleanupAudio = audioCtl.cleanup;
 
     el.querySelector('#btn-prev').addEventListener('click', async () => {
       audio.stop();
@@ -311,6 +315,8 @@ export function MasterGameView({ onNavigate }) {
 
   el._cleanup = () => {
     disposed = true;
+    if (cleanupAudio) cleanupAudio();
+    cleanupAudio = null;
     if (timerInicio) clearInterval(timerInicio);
     document.title = 'Tachados';
     audio.stop();
