@@ -1,4 +1,5 @@
 import { icon } from './icons.js';
+import { escapeHtml } from '../utils/escapeHtml.js';
 
 function hueOf(id) {
   let h = 0;
@@ -67,8 +68,8 @@ export function SongCarousel({
           <span class="carousel-card-badge">${icon('prohibited', { size: 13 })} Tachada</span>
         </div>
         <div class="carousel-card-body">
-          <div class="carousel-card-title">${song.title}</div>
-          <div class="carousel-card-artist">${song.artist}</div>
+          <div class="carousel-card-title">${escapeHtml(song.title)}</div>
+          <div class="carousel-card-artist">${escapeHtml(song.artist)}</div>
         </div>
       `;
       const badge = card.querySelector('.carousel-card-badge');

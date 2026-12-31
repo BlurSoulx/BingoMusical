@@ -12,5 +12,6 @@
    cuenta regresiva, favicon) · 1.5.0 link de invitación, feedback
    al tachar, cartón en la espera y tests E2E · 1.5.1 versión visible
    en la home y toast de copiado más corto · 1.6.0 reacciones en
-   vivo, estadísticas de la partida y avisos de sala. */
-export const APP_VERSION = '1.6.0';
+   vivo, estadísticas de la partida y avisos de sala · 1.6.1 títulos
+   de YouTube/iTunes limpios, escape de títulos y dedupe del catálogo. */
+export const APP_VERSION = '1.6.1';

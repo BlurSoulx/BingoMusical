@@ -1,5 +1,6 @@
 import { getState, setState } from '../state/appState.js';
 import { playVictory } from '../services/audioEffects.js';
+import { escapeHtml } from '../utils/escapeHtml.js';
 
 export function ResultView({ onNavigate }) {
   const { currentCard, bingoCards, markedSongs } = getState();
@@ -33,8 +34,8 @@ export function ResultView({ onNavigate }) {
           <div class="result-chip-card">
             <span class="result-chip-check">✓</span>
             <div class="result-chip-body">
-              <div class="result-chip-title">${s.title}</div>
-              <div class="result-chip-artist">${s.artist}</div>
+              <div class="result-chip-title">${escapeHtml(s.title)}</div>
+              <div class="result-chip-artist">${escapeHtml(s.artist)}</div>
             </div>
           </div>
         `).join('')}

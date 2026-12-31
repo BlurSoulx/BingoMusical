@@ -131,8 +131,8 @@ export function MasterGameView({ onNavigate }) {
           <div style="font-size:var(--text-caption);color:var(--color-secondary);font-family:var(--font-mono);font-weight:700;letter-spacing:0.1em;">SALA: ${onlineRoomCode}</div>
         </div>
         <div class="now-playing-label">♪ NOW PLAYING</div>
-        <div class="now-playing-song">${currentSong.title}</div>
-        <div class="now-playing-artist">${currentSong.artist}</div>
+        <div class="now-playing-song">${escapeHtml(currentSong.title)}</div>
+        <div class="now-playing-artist">${escapeHtml(currentSong.artist)}</div>
         <div class="audio-progress" id="audio-progress">
           <div class="audio-progress-bar" id="audio-progress-bar"></div>
         </div>

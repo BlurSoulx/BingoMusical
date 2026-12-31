@@ -1,4 +1,5 @@
 import { formatYear } from '../utils/formatters.js';
+import { escapeHtml } from '../utils/escapeHtml.js';
 
 export function BingoCard(card, { onCellClick, markedSongs = {}, label = null } = {}) {
   const el = document.createElement('div');
@@ -22,8 +23,8 @@ export function BingoCard(card, { onCellClick, markedSongs = {}, label = null } 
       if (isMarked) cell.classList.add('marked');
 
       cell.innerHTML = `
-        <span class="bingo-cell-title">${song.title}</span>
-        <span class="bingo-cell-artist">${song.artist}</span>
+        <span class="bingo-cell-title">${escapeHtml(song.title)}</span>
+        <span class="bingo-cell-artist">${escapeHtml(song.artist)}</span>
       `;
 
       cell.addEventListener('click', () => {

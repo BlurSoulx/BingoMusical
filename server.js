@@ -4,6 +4,7 @@ import cors from 'cors';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import { shuffle } from './src/utils/random.js';
+import { limpiarTitulo, limpiarArtista } from './src/utils/limpiarTitulo.js';
 import { randomUUID } from 'node:crypto';
 import { dealCards, unionOfCards } from './src/utils/bingoGenerator.js';
 import { ytRouter, checkTools } from './ytService.js';
@@ -198,8 +199,10 @@ app.get('/api/search', async (req, res) => {
       .filter((t) => t.previewUrl)
       .map((t) => ({
         id: String(t.trackId),
-        title: t.trackName,
-        artist: t.artistName,
+        /* iTunes viene bastante limpio, pero a veces trae "(Single)" o
+           "(Deluxe Edition)": mismo tratamiento que YouTube. */
+        title: limpiarTitulo(t.trackName),
+        artist: limpiarArtista(t.artistName),
         album: t.collectionName || '',
         year: t.releaseDate?.substring(0, 4) || '',
         previewUrl: t.previewUrl,
@@ -372,13 +375,24 @@ io.on('connection', (socket) => {
     const room = rooms.get(socket.roomCode);
     if (!room || socket.id !== room.masterId) return ack({ error: 'Solo el host puede iniciar' });
     /* Catálogo saneado: sólo ids/títulos acotados y hasta 500 temas. */
+    /* Dedupe por id: una playlist puede repetir el mismo video; sin esto el
+       reparto equilibrado las trata como distintas y la misma canción sale
+       en dos cartones aunque haya pool de sobra. */
+    const vistosIds = new Set();
     const catalogo = (Array.isArray(songs) ? songs : [])
       .filter((c) => c && typeof c.id === 'string' && c.id.length <= 80)
+      .filter((c) => {
+        if (vistosIds.has(c.id)) return false;
+        vistosIds.add(c.id);
+        return true;
+      })
       .slice(0, 500)
       .map((c) => ({
         id: c.id,
-        title: String(c.title ?? '').slice(0, 200),
-        artist: String(c.artist ?? '').slice(0, 200),
+        /* Defensa en profundidad: aunque el cliente mande títulos con
+           ruido de YouTube, el catálogo de la sala queda limpio. */
+        title: limpiarTitulo(String(c.title ?? '')).slice(0, 200),
+        artist: limpiarArtista(String(c.artist ?? '')).slice(0, 200),
       }));
     if (catalogo.length === 0) return ack({ error: 'No hay canciones válidas para empezar' });
     const catalog = shuffle(catalogo);

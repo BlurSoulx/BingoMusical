@@ -2,6 +2,7 @@ import { getState, setState } from '../state/appState.js';
 import { SongCarousel } from '../components/SongCarousel.js';
 import { playMark } from '../services/audioEffects.js';
 import { icon } from '../components/icons.js';
+import { escapeHtml } from '../utils/escapeHtml.js';
 import * as audio from '../services/audioService.js';
 import { songAudioUrl, isYtSong, prepare, ytStatus, whenReady } from '../services/ytClient.js';
 
@@ -47,8 +48,8 @@ export function GameView({ onNavigate }) {
   el.innerHTML = `
     <div class="now-playing">
       <div class="now-playing-label">♪ NOW PLAYING</div>
-      <div class="now-playing-song">${currentSong.title}</div>
-      <div class="now-playing-artist">${currentSong.artist}</div>
+      <div class="now-playing-song">${escapeHtml(currentSong.title)}</div>
+      <div class="now-playing-artist">${escapeHtml(currentSong.artist)}</div>
       <div class="audio-progress" id="audio-progress">
         <div class="audio-progress-bar" id="audio-progress-bar"></div>
       </div>

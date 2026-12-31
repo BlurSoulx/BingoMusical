@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { limpiarTitulo, limpiarArtista } from './src/utils/limpiarTitulo.js';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -292,8 +293,10 @@ function bestEffortMeta(entry) {
   const duration = Number(entry.duration);
   return {
     id: String(entry.id),
-    title,
-    artist,
+    /* Ruido de YouTube ("[Lyrics]", "(Video Oficial)"...) fuera;
+       feat./ft. y versiones se conservan. */
+    title: limpiarTitulo(title),
+    artist: limpiarArtista(artist),
     duration: Number.isFinite(duration) && duration > 0 ? Math.round(duration) : 0,
   };
 }
